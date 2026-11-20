@@ -8,7 +8,7 @@ Mục tiêu:
     - Xử lý hình thái học (Morphological Operations) để kết nối mép tài liệu bị đứt đoạn.
 """
 
-from typing import Tuple, Optional
+from typing import Tuple
 import cv2
 import numpy as np
 

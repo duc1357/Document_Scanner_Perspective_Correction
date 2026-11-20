@@ -1,10 +1,11 @@
 """
 Ứng dụng Document Scanner & Perspective Correction
-Tích hợp toàn diện 4 Module:
+Tích hợp toàn diện 4 Module & Xuất PDF chuẩn A4:
     - Module 1: Tiền xử lý & Dò biên (Gaussian Blur + Canny Edge Detection)
     - Module 2: Trích xuất 4 góc & Nắn thẳng hình học (Perspective Transform)
     - Module 3: Hiệu chỉnh hướng văn bản tự động (ORB + Hamming + RANSAC & Deskew)
     - Module 4: Nâng cao chất lượng ảnh (Cân bằng sáng, Làm nét & Nhị phân hóa thích nghi)
+    - Giao diện Desktop CustomTkinter (`desktop_app.py`) & Xuất file PDF chuẩn A4 (300 DPI)
 """
 
 import os
@@ -13,7 +14,6 @@ import io
 import argparse
 import time
 import cv2
-import numpy as np
 
 # Fix Unicode/UTF-8 output trên terminal Windows
 if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
@@ -27,13 +27,15 @@ from modules import (
     OrientationCorrector,
     enhance_document,
 )
+from desktop_app import export_image_to_a4_pdf
 
 
 def scan_document(
     image_path: str,
     output_dir: str = "dataset/output/scanned",
     enable_orientation: bool = True,
-    enable_enhancement: bool = True
+    enable_enhancement: bool = True,
+    export_pdf: bool = True,
 ) -> dict:
     """
     Quy trình quét tài liệu tự động toàn diện:
@@ -41,7 +43,7 @@ def scan_document(
     2. Nắn thẳng phối cảnh (Module 1 + 2)
     3. Hiệu chỉnh chiều xoay (Module 3)
     4. Tăng cường độ nét & nhị phân hóa (Module 4)
-    5. Lưu kết quả
+    5. Xuất ảnh kết quả & file PDF chuẩn A4 (300 DPI)
     """
     if not os.path.exists(image_path):
         raise FileNotFoundError(f"Không tìm thấy file ảnh: {image_path}")
@@ -80,6 +82,7 @@ def scan_document(
         cv2.imwrite(oriented_path, current_img)
 
     # Bước 4: Tăng cường chất lượng ảnh & Làm nét chữ
+    final_for_pdf = current_img
     if enable_enhancement:
         corrected, sharpened, binary = enhance_document(
             current_img,
@@ -89,13 +92,32 @@ def scan_document(
             C=10.0
         )
         print("  [+] Bước 4 (Cân bằng sáng & Nhị phân hóa): Thành công.")
+        results["illumination"] = corrected
         results["sharpened"] = sharpened
         results["binary"] = binary
+        final_for_pdf = sharpened
 
         sharpened_path = os.path.join(output_dir, f"{base_name}_03_sharpened.jpg")
         binary_path = os.path.join(output_dir, f"{base_name}_04_binary.png")
         cv2.imwrite(sharpened_path, sharpened)
         cv2.imwrite(binary_path, binary)
+
+    # Bước 5: Xuất file Searchable PDF chuẩn A4 (300 DPI + Lớp văn bản OCR ẩn)
+    if export_pdf:
+        pdf_path = os.path.join(output_dir, f"{base_name}_05_scan_A4.pdf")
+        pdf_info = export_image_to_a4_pdf(
+            final_for_pdf,
+            pdf_path,
+            ocr_source_image=current_img,
+            enable_ocr=True,
+        )
+        results["pdf_path"] = pdf_path
+        results["pdf_ocr_words"] = pdf_info.get("word_count", 0)
+        results["pdf_ocr_text"] = pdf_info.get("text", "")
+        print(
+            f"  [+] Bước 5 (Xuất Searchable PDF A4 - 300 DPI | OCR: {pdf_info.get('word_count', 0)} từ / "
+            f"{pdf_info.get('line_count', 0)} dòng): {pdf_path}"
+        )
 
     total_time_ms = (time.perf_counter() - t0) * 1000
     print(f"[v] Hoàn tất quét tài liệu trong {total_time_ms:.1f} ms!")
@@ -105,6 +127,11 @@ def scan_document(
 
 def main():
     parser = argparse.ArgumentParser(description="Document Scanner & Perspective Correction Pipeline")
+    parser.add_argument(
+        "--gui",
+        action="store_true",
+        help="Khởi chạy giao diện Desktop CustomTkinter (desktop_app.py)"
+    )
     parser.add_argument(
         "--input",
         "-i",
@@ -120,6 +147,11 @@ def main():
         help="Thư mục lưu ảnh kết quả"
     )
     args = parser.parse_args()
+
+    if args.gui:
+        from desktop_app import main as run_gui
+        run_gui()
+        return
 
     try:
         scan_document(args.input, args.output)

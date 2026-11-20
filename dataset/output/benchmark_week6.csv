@@ -1,0 +1,28 @@
+﻿index,filename,category,resolution,warped_res,m1_ms,m2_ms,m3_ms,m3_orb_ms,m4_ms,total_ms,fps,detected
+1,BaiTap_01.jpg,Bài tập (BaiTap),2048x1365,1838x1374,7.69,33.19,52.8,350.87,113.07,206.75,4.84,Thành công
+2,BaiTap_02.jpg,Bài tập (BaiTap),800x912,799x910,4.89,19.95,14.36,79.99,82.54,121.74,8.21,Thành công
+3,BaiTap_03.jpg,Bài tập (BaiTap),1500x1000,1012x998,6.25,33.22,13.86,82.7,76.77,130.1,7.69,Thành công
+4,BaiTap_04.jpg,Bài tập (BaiTap),2048x1352,1176x1350,10.97,29.93,35.64,135.95,93.96,170.51,5.86,Thành công
+5,BaiTap_05.jpg,Bài tập (BaiTap),800x642,616x798,7.45,33.75,16.61,71.06,45.87,103.69,9.64,Thành công
+6,BiaSach_01.jpg,Bìa sách (BiaSach),1448x1086,692x886,6.55,27.45,13.52,52.26,53.61,101.13,9.89,Thành công
+7,BiaSach_02.jpg,Bìa sách (BiaSach),1448x1086,1084x1456,5.22,22.11,31.84,57.9,107.48,166.66,6.0,Thành công
+8,BiaSach_03.jpg,Bìa sách (BiaSach),870x550,564x585,4.77,17.81,5.79,42.76,46.07,74.43,13.44,Thành công
+9,BiaSach_04.jpg,Bìa sách (BiaSach),800x1000,635x476,3.75,9.2,4.26,50.98,40.05,57.25,17.47,Thành công
+10,BiaSach_05.jpg,Bìa sách (BiaSach),2048x1365,1004x831,7.97,24.24,14.96,62.54,72.99,120.16,8.32,Thành công
+11,HoaDon_01.jpg,Hóa đơn (HoaDon),2048x1365,496x1650,8.24,35.08,14.3,70.47,81.34,138.96,7.2,Thành công
+12,HoaDon_02.jpg,Hóa đơn (HoaDon),1000x664,790x998,7.09,27.15,21.28,71.85,61.92,117.45,8.51,Thành công
+13,HoaDon_03.jpg,Hóa đơn (HoaDon),3024x4032,2394x3866,17.04,31.47,174.95,209.39,377.14,600.6,1.67,Thành công
+14,HoaDon_04.jpg,Hóa đơn (HoaDon),900x675,649x874,7.04,40.01,18.79,66.73,62.18,128.02,7.81,Thành công
+15,HoaDon_05.jpg,Hóa đơn (HoaDon),1020x763,730x791,5.97,24.25,13.27,52.89,40.74,84.23,11.87,Thành công
+16,TaiLieuA4_01.jpg,Tài liệu A4 (TaiLieuA4),2000x1500,1026x1379,6.22,27.94,24.5,80.09,74.39,133.05,7.52,Thành công
+17,TaiLieuA4_02.jpg,Tài liệu A4 (TaiLieuA4),1024x640,640x1023,4.75,21.78,10.4,66.65,54.15,91.08,10.98,Thành công
+18,TaiLieuA4_03.jpg,Tài liệu A4 (TaiLieuA4),2048x1367,1169x1139,9.04,28.63,26.73,77.34,61.37,125.77,7.95,Thành công
+19,TaiLieuA4_04.jpg,Tài liệu A4 (TaiLieuA4),2048x1316,676x896,6.87,30.55,8.16,40.04,58.64,104.23,9.59,Thành công
+20,TaiLieuA4_05.jpg,Tài liệu A4 (TaiLieuA4),1024x1024,1066x841,6.46,26.36,24.98,85.45,65.24,123.04,8.13,Thành công
+21,TaiLieuA4_06.jpg,Tài liệu A4 (TaiLieuA4),2048x1536,1866x1213,8.41,30.73,47.81,91.25,109.89,196.84,5.08,Thành công
+22,TaiLieuA4_07.jpg,Tài liệu A4 (TaiLieuA4),1200x800,1199x748,5.35,30.18,14.56,62.12,54.66,104.74,9.55,Thành công
+23,TaiLieuA4_08.jpg,Tài liệu A4 (TaiLieuA4),980x551,598x510,5.68,28.97,5.38,56.57,38.61,78.65,12.71,Thành công
+24,TaiLieuA4_09.jpg,Tài liệu A4 (TaiLieuA4),2029x1930,1215x1713,6.62,18.71,32.96,72.39,140.04,198.34,5.04,Thành công
+25,TaiLieuA4_10.jpg,Tài liệu A4 (TaiLieuA4),1536x1024,1435x1033,5.59,29.72,35.0,81.6,70.99,141.31,7.08,Thành công
+26,real_doc_sample.png,Mẫu thực tế (Sample),471x800,469x761,4.54,11.65,7.15,41.57,45.75,69.09,14.47,Thành công
+27,sample_doc_skewed.png,Mẫu thực tế (Sample),900x700,552x456,5.62,23.72,4.07,31.4,39.53,72.94,13.71,Thành công

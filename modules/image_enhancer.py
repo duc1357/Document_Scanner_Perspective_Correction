@@ -309,168 +309,41 @@ def enhance_document(
 
 
 # ============================================================
-# 7. TẠO ẢNH MẪU ĐỂ KIỂM TRA
-# ============================================================
-
-def create_sample_image() -> np.ndarray:
-    """
-    Tạo ảnh tài liệu giả lập để kiểm tra Module 4.
-
-    Ảnh gồm nền trắng, đường viền và một số dòng chữ.
-    Sau đó tạo hiệu ứng ánh sáng không đồng đều.
-    """
-    height = 800
-    width = 600
-
-    image = np.full(
-        (height, width, 3),
-        255,
-        dtype=np.uint8
-    )
-
-    # Vẽ khung trang tài liệu.
-    cv2.rectangle(
-        image,
-        (40, 30),
-        (560, 770),
-        (40, 40, 40),
-        2
-    )
-
-    # Tạo tiêu đề.
-    cv2.putText(
-        image,
-        "DOCUMENT SCANNER",
-        (80, 100),
-        cv2.FONT_HERSHEY_SIMPLEX,
-        0.9,
-        (20, 20, 20),
-        2,
-        cv2.LINE_AA
-    )
-
-    # Tạo các dòng văn bản giả lập.
-    for i in range(9):
-        y = 160 + i * 55
-
-        cv2.putText(
-            image,
-            f"Document sample line {i + 1}",
-            (75, y),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.65,
-            (35, 35, 35),
-            1,
-            cv2.LINE_AA
-        )
-
-        cv2.line(
-            image,
-            (75, y + 15),
-            (520, y + 15),
-            (120, 120, 120),
-            1
-        )
-
-    # Tạo hiệu ứng bóng đổ thay đổi theo chiều ngang.
-    image_float = image.astype(np.float32)
-
-    lighting_gradient = np.linspace(
-        0.55,
-        1.0,
-        width,
-        dtype=np.float32
-    )
-
-    lighting_mask = np.tile(
-        lighting_gradient,
-        (height, 1)
-    )
-
-    image_with_shadow = (
-        image_float * lighting_mask[:, :, np.newaxis]
-    )
-
-    return np.clip(
-        image_with_shadow,
-        0,
-        255
-    ).astype(np.uint8)
-
-
-# ============================================================
-# 8. KIỂM TRA MODULE 4 ĐỘC LẬP
+# 7. KIỂM TRA MODULE 4 ĐỘC LẬP
 # ============================================================
 
 if __name__ == "__main__":
-    # Đường dẫn ảnh đầu vào và thư mục lưu kết quả.
-    input_path = os.path.join(
-        "dataset",
-        "raw",
-        "sample_doc_skewed.png"
-    )
-
-    output_dir = os.path.join(
-        "dataset",
-        "output"
-    )
-
-    # Tạo thư mục đầu ra nếu chưa tồn tại.
+    input_path = os.path.join("dataset", "raw", "sample_doc_skewed.png")
+    output_dir = os.path.join("dataset", "output")
     os.makedirs(output_dir, exist_ok=True)
 
-    # Đọc ảnh mẫu từ thư mục dữ liệu.
-    input_image = cv2.imread(
-        input_path,
-        cv2.IMREAD_COLOR
-    )
-
-    # Tạo ảnh mẫu nếu không tìm thấy file đầu vào.
+    input_image = cv2.imread(input_path, cv2.IMREAD_COLOR)
     if input_image is None:
-        print("Không tìm thấy ảnh mẫu:", input_path)
-        print("Đang tạo ảnh tài liệu giả lập...")
-        input_image = create_sample_image()
+        raise FileNotFoundError(f"Không tìm thấy ảnh mẫu: {input_path}")
 
     print("Kích thước ảnh đầu vào:", input_image.shape)
 
     try:
-        # Chạy toàn bộ pipeline tăng cường ảnh.
-        corrected, sharpened, binary = enhance_document(
-            input_image
-        )
+        corrected, sharpened, binary = enhance_document(input_image)
 
-        # Lưu ba ảnh kết quả để kiểm tra.
         output_paths = {
-            "corrected": os.path.join(
-                output_dir,
-                "m4_illumination_corrected.png"
-            ),
-            "sharpened": os.path.join(
-                output_dir,
-                "m4_sharpened.png"
-            ),
-            "binary": os.path.join(
-                output_dir,
-                "m4_adaptive_threshold.png"
-            )
+            "corrected": os.path.join(output_dir, "m4_illumination_corrected.png"),
+            "sharpened": os.path.join(output_dir, "m4_sharpened.png"),
+            "binary": os.path.join(output_dir, "m4_adaptive_threshold.png"),
         }
 
         save_results = [
             cv2.imwrite(output_paths["corrected"], corrected),
             cv2.imwrite(output_paths["sharpened"], sharpened),
-            cv2.imwrite(output_paths["binary"], binary)
+            cv2.imwrite(output_paths["binary"], binary),
         ]
 
         if not all(save_results):
             raise IOError("Không thể lưu một hoặc nhiều ảnh kết quả.")
 
         print("\nImage enhancement completed successfully!")
-        print("Illumination corrected:", corrected.shape)
-        print("Sharpened image:", sharpened.shape)
-        print("Adaptive threshold:", binary.shape)
-
-        print("\nOutput files:")
         for path in output_paths.values():
-            print(path)
+            print("Saved:", path)
 
     except (ValueError, TypeError, IOError, cv2.error) as error:
         print("Lỗi khi xử lý ảnh:", error)

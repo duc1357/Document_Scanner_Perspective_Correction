@@ -12,7 +12,11 @@ env/
 build/
 dist/
 *.spec
+!DocuScan.spec
 *.exe
+
+# Course slides (local reference only)
+tailieuhoc/
 
 # IDE configs
 .vscode/

@@ -7,7 +7,7 @@ class OrientationCorrector:
     """
     Module 3: Hiệu chỉnh hướng văn bản tự động.
     Tích hợp: ORB Feature Detector, Hamming Matcher (KNN + Lowe's Ratio Test), 
-    RANSAC Affine Estimation, Standalone Deskew và Rotate Fallback.
+    RANSAC Affine Estimation, Standalone Deskew và Rotate Fallback thông minh.
     """
 
     def __init__(
@@ -108,36 +108,86 @@ class OrientationCorrector:
         return matrix, angle_deg, True
 
     def deskew_standalone(self, image: np.ndarray) -> Tuple[np.ndarray, float]:
-        """Tự động khử nghiêng góc nhỏ (Deskew) khi không truyền vào ảnh mẫu (ref_img)."""
-        gray = self.preprocess(image)
-        thresh = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
-
-        coords = np.column_stack(np.where(thresh > 0))
-        if len(coords) == 0:
-            return image, 0.0
-
-        angle = cv2.minAreaRect(coords)[-1]
-        if angle < -45:
-            angle = -(90 + angle)
-        else:
-            angle = -angle
-
-        if abs(angle) > 45 or abs(angle) < 0.2:
-            return image, 0.0
-
-        # Xoay ảnh theo góc nghiêng tự do
+        """
+        Tự động khử nghiêng góc nhỏ (Deskew) khi không truyền vào ảnh mẫu (ref_img).
+        Sử dụng phép giãn nở ngang (Horizontal Morphological Dilation) để nối các ký tự
+        thành các dải dòng chữ (text lines) và lấy góc trung vị của các dòng chữ.
+        """
         h, w = image.shape[:2]
+        gray = self.preprocess(image)
+
+        # Chỉ xét vùng trung tâm (bỏ 12% lề ngoài) để tránh nhiễu viền mép giấy
+        margin_y = max(4, int(h * 0.12))
+        margin_x = max(4, int(w * 0.12))
+        roi = gray[margin_y:h - margin_y, margin_x:w - margin_x]
+        if roi.size == 0:
+            return image, 0.0
+
+        thresh = cv2.adaptiveThreshold(
+            roi, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 31, 15
+        )
+        # Nối các ký tự trên cùng một dòng thành thanh ngang
+        kernel_line = cv2.getStructuringElement(cv2.MORPH_RECT, (25, 3))
+        connected_lines = cv2.dilate(thresh, kernel_line, iterations=1)
+
+        contours, _ = cv2.findContours(connected_lines, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+        angles = []
+        for c in contours:
+            if cv2.contourArea(c) < 120:
+                continue
+            (_, _), (rw, rh), rect_angle = cv2.minAreaRect(c)
+            if rw < 1e-3 or rh < 1e-3:
+                continue
+            # Chuẩn hóa góc của hình chữ nhật dải dòng chữ về [-45, 45]
+            if rw < rh:
+                rect_angle = rect_angle - 90.0
+                rw, rh = rh, rw
+            # Chỉ giữ các dải thực sự thuôn dài theo phương dòng chữ
+            if rw / rh >= 3.0 and abs(rect_angle) <= 12.0:
+                angles.append(rect_angle)
+
+        if len(angles) < 3:
+            return image, 0.0
+
+        median_angle = float(np.median(angles))
+        if abs(median_angle) < 0.35 or abs(median_angle) > 12.0:
+            return image, 0.0
+
         center = (w // 2, h // 2)
-        M = cv2.getRotationMatrix2D(center, angle, 1.0)
+        M = cv2.getRotationMatrix2D(center, median_angle, 1.0)
         deskewed = cv2.warpAffine(
             image, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE
         )
-        return deskewed, angle
+        return deskewed, median_angle
 
     def rotate_fallback(self, image: np.ndarray) -> np.ndarray:
-        """4. Rotate Fallback: Đưa khung hình nằm ngang (Width > Height) về dáng đứng thẳng."""
+        """
+        4. Rotate Fallback thông minh dựa trên Phương sai Chiếu ngang/dọc (Projection Profile Variance):
+        - Nếu các dòng chữ đang nằm dọc (var_cols > 1.35 * var_rows), tự động xoay 90° về phương ngang.
+        - Nếu các dòng chữ đã nằm ngang (var_rows >= var_cols), giữ nguyên chiều đọc chuẩn.
+        """
         h, w = image.shape[:2]
-        if w > h:
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
+
+        my = max(4, int(h * 0.15))
+        mx = max(4, int(w * 0.15))
+        crop = gray[my:h - my, mx:w - mx]
+        if crop.size > 0:
+            th = cv2.adaptiveThreshold(
+                crop, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 31, 15
+            )
+            var_rows = float(np.var(np.mean(th, axis=1)))
+            var_cols = float(np.var(np.mean(th, axis=0)))
+
+            # Nếu dòng chữ đã nằm ngang rõ rệt (phương sai theo hàng lớn hơn theo cột) -> Không xoay 90 độ
+            if var_rows >= var_cols * 1.15:
+                return image
+            # Nếu dòng chữ đang bị dựng dọc (phương sai theo cột lớn hơn hẳn theo hàng) -> Xoay 90 độ
+            if var_cols >= var_rows * 1.35:
+                return cv2.rotate(image, cv2.ROTATE_90_CLOCKWISE)
+
+        # Dự phòng theo tỷ lệ khung hình khi trang trắng ít chữ
+        if w > h * 1.15:
             return cv2.rotate(image, cv2.ROTATE_90_CLOCKWISE)
         return image
 

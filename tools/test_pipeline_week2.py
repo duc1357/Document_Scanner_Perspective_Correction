@@ -7,7 +7,6 @@ import os
 import sys
 import io
 import time
-from typing import List, Tuple
 import cv2
 import numpy as np
 

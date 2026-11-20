@@ -8,7 +8,6 @@ import sys
 import io
 import time
 import cv2
-import numpy as np
 
 # Fix Unicode/UTF-8 output trên terminal Windows
 if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
