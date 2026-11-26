@@ -313,7 +313,7 @@ def enhance_document(
 # ============================================================
 
 if __name__ == "__main__":
-    input_path = os.path.join("dataset", "raw", "sample_doc_skewed.png")
+    input_path = os.path.join("dataset", "raw", "TaiLieuA4_01.jpg")
     output_dir = os.path.join("dataset", "output")
     os.makedirs(output_dir, exist_ok=True)
 

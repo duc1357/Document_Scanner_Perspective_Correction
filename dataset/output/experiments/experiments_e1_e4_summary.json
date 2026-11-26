@@ -1,0 +1,718 @@
+{
+  "E1": {
+    "eval_summary": [
+      {
+        "tier": "Tầng 1 (Nhẹ)",
+        "count": 6,
+        "mean_sc": 0.301,
+        "base_iou": 0.464,
+        "base_acc75": 50.0,
+        "base_nce": 50.58,
+        "prop_iou": 0.91,
+        "prop_acc75": 100.0,
+        "prop_nce": 1.63
+      },
+      {
+        "tier": "Tầng 2 (Trung bình)",
+        "count": 7,
+        "mean_sc": 0.473,
+        "base_iou": 0.183,
+        "base_acc75": 0.0,
+        "base_nce": 72.76,
+        "prop_iou": 0.659,
+        "prop_acc75": 42.9,
+        "prop_nce": 7.91
+      },
+      {
+        "tier": "Tầng 3 (Nặng)",
+        "count": 7,
+        "mean_sc": 0.669,
+        "base_iou": 0.0,
+        "base_acc75": 0.0,
+        "base_nce": 100.0,
+        "prop_iou": 0.669,
+        "prop_acc75": 42.9,
+        "prop_nce": 7.71
+      },
+      {
+        "tier": "Toàn tập",
+        "count": 20,
+        "mean_sc": 0.49,
+        "base_iou": 0.203,
+        "base_acc75": 15.0,
+        "base_nce": 75.64,
+        "prop_iou": 0.738,
+        "prop_acc75": 60.0,
+        "prop_nce": 5.96
+      }
+    ],
+    "all_summary": [
+      {
+        "tier": "Tầng 1 (Nhẹ)",
+        "count": 8,
+        "mean_sc": 0.294,
+        "base_iou": 0.348,
+        "base_acc75": 37.5,
+        "base_nce": 62.94,
+        "prop_iou": 0.923,
+        "prop_acc75": 100.0,
+        "prop_nce": 1.51
+      },
+      {
+        "tier": "Tầng 2 (Trung bình)",
+        "count": 9,
+        "mean_sc": 0.467,
+        "base_iou": 0.142,
+        "base_acc75": 0.0,
+        "base_nce": 78.82,
+        "prop_iou": 0.641,
+        "prop_acc75": 44.4,
+        "prop_nce": 9.6
+      },
+      {
+        "tier": "Tầng 3 (Nặng)",
+        "count": 9,
+        "mean_sc": 0.645,
+        "base_iou": 0.0,
+        "base_acc75": 0.0,
+        "base_nce": 100.0,
+        "prop_iou": 0.625,
+        "prop_acc75": 33.3,
+        "prop_nce": 10.8
+      },
+      {
+        "tier": "Toàn tập",
+        "count": 26,
+        "mean_sc": 0.475,
+        "base_iou": 0.156,
+        "base_acc75": 11.5,
+        "base_nce": 81.26,
+        "prop_iou": 0.722,
+        "prop_acc75": 57.7,
+        "prop_nce": 7.53
+      }
+    ],
+    "saved_failure_images": [
+      "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E1_challenge_evidence\\e1_baseline_failure_1_HoaDon_01.jpg",
+      "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E1_challenge_evidence\\e1_baseline_failure_2_BaiTap_02.jpg",
+      "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E1_challenge_evidence\\e1_baseline_failure_3_TaiLieuA4_08.jpg",
+      "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E1_challenge_evidence\\e1_baseline_failure_4_BaiTap_03.jpg"
+    ],
+    "per_image": [
+      {
+        "filename": "TaiLieuA4_04.jpg",
+        "split": "eval",
+        "tier_id": 1,
+        "tier": "Tầng 1 (Nhẹ)",
+        "challenge_score": 0.1652,
+        "bg_edge_density": 0.0015,
+        "boundary_contrast": 0.6125,
+        "base_iou": 0.9518,
+        "base_nce": 0.74,
+        "base_hit75": 1,
+        "base_ms": 6.01,
+        "prop_iou": 0.9491,
+        "prop_nce": 0.77,
+        "prop_hit75": 1,
+        "prop_ms": 103.25
+      },
+      {
+        "filename": "BiaSach_01.jpg",
+        "split": "dev",
+        "tier_id": 1,
+        "tier": "Tầng 1 (Nhẹ)",
+        "challenge_score": 0.23,
+        "bg_edge_density": 0.0119,
+        "boundary_contrast": 0.6317,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 7.32,
+        "prop_iou": 0.9625,
+        "prop_nce": 0.7,
+        "prop_hit75": 1,
+        "prop_ms": 87.98
+      },
+      {
+        "filename": "HoaDon_01.jpg",
+        "split": "eval",
+        "tier_id": 1,
+        "tier": "Tầng 1 (Nhẹ)",
+        "challenge_score": 0.2635,
+        "bg_edge_density": 0.02,
+        "boundary_contrast": 0.7814,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 7.36,
+        "prop_iou": 0.9666,
+        "prop_nce": 0.45,
+        "prop_hit75": 1,
+        "prop_ms": 72.1
+      },
+      {
+        "filename": "BiaSach_04.jpg",
+        "split": "eval",
+        "tier_id": 1,
+        "tier": "Tầng 1 (Nhẹ)",
+        "challenge_score": 0.3041,
+        "bg_edge_density": 0.0058,
+        "boundary_contrast": 0.3401,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 4.13,
+        "prop_iou": 0.7714,
+        "prop_nce": 4.41,
+        "prop_hit75": 1,
+        "prop_ms": 19.93
+      },
+      {
+        "filename": "real_doc_sample.png",
+        "split": "dev",
+        "tier_id": 1,
+        "tier": "Tầng 1 (Nhẹ)",
+        "challenge_score": 0.3149,
+        "bg_edge_density": 0.0012,
+        "boundary_contrast": 0.6089,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 3.65,
+        "prop_iou": 0.959,
+        "prop_nce": 1.59,
+        "prop_hit75": 1,
+        "prop_ms": 36.79
+      },
+      {
+        "filename": "TaiLieuA4_09.jpg",
+        "split": "eval",
+        "tier_id": 1,
+        "tier": "Tầng 1 (Nhẹ)",
+        "challenge_score": 0.3527,
+        "bg_edge_density": 0.0052,
+        "boundary_contrast": 0.584,
+        "base_iou": 0.9708,
+        "base_nce": 0.54,
+        "base_hit75": 1,
+        "base_ms": 12.06,
+        "prop_iou": 0.9744,
+        "prop_nce": 0.54,
+        "prop_hit75": 1,
+        "prop_ms": 59.0
+      },
+      {
+        "filename": "TaiLieuA4_03.jpg",
+        "split": "eval",
+        "tier_id": 1,
+        "tier": "Tầng 1 (Nhẹ)",
+        "challenge_score": 0.3582,
+        "bg_edge_density": 0.0035,
+        "boundary_contrast": 0.1646,
+        "base_iou": 0.8601,
+        "base_nce": 2.2,
+        "base_hit75": 1,
+        "base_ms": 7.29,
+        "prop_iou": 0.8549,
+        "prop_nce": 2.32,
+        "prop_hit75": 1,
+        "prop_ms": 61.7
+      },
+      {
+        "filename": "TaiLieuA4_08.jpg",
+        "split": "eval",
+        "tier_id": 1,
+        "tier": "Tầng 1 (Nhẹ)",
+        "challenge_score": 0.3626,
+        "bg_edge_density": 0.0153,
+        "boundary_contrast": 0.4521,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 3.98,
+        "prop_iou": 0.9442,
+        "prop_nce": 1.27,
+        "prop_hit75": 1,
+        "prop_ms": 61.7
+      },
+      {
+        "filename": "BiaSach_05.jpg",
+        "split": "eval",
+        "tier_id": 2,
+        "tier": "Tầng 2 (Trung bình)",
+        "challenge_score": 0.365,
+        "bg_edge_density": 0.0137,
+        "boundary_contrast": 0.3242,
+        "base_iou": 0.5737,
+        "base_nce": 5.49,
+        "base_hit75": 0,
+        "base_ms": 6.42,
+        "prop_iou": 0.4116,
+        "prop_nce": 8.15,
+        "prop_hit75": 0,
+        "prop_ms": 28.17
+      },
+      {
+        "filename": "TaiLieuA4_01.jpg",
+        "split": "dev",
+        "tier_id": 2,
+        "tier": "Tầng 2 (Trung bình)",
+        "challenge_score": 0.4069,
+        "bg_edge_density": 0.0055,
+        "boundary_contrast": 0.2654,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 7.19,
+        "prop_iou": 0.8739,
+        "prop_nce": 2.42,
+        "prop_hit75": 1,
+        "prop_ms": 53.32
+      },
+      {
+        "filename": "HoaDon_05.jpg",
+        "split": "eval",
+        "tier_id": 2,
+        "tier": "Tầng 2 (Trung bình)",
+        "challenge_score": 0.4132,
+        "bg_edge_density": 0.0069,
+        "boundary_contrast": 0.087,
+        "base_iou": 0.7051,
+        "base_nce": 3.85,
+        "base_hit75": 0,
+        "base_ms": 5.33,
+        "prop_iou": 0.6427,
+        "prop_nce": 4.67,
+        "prop_hit75": 0,
+        "prop_ms": 38.03
+      },
+      {
+        "filename": "HoaDon_03.jpg",
+        "split": "eval",
+        "tier_id": 2,
+        "tier": "Tầng 2 (Trung bình)",
+        "challenge_score": 0.4739,
+        "bg_edge_density": 0.0302,
+        "boundary_contrast": 0.3372,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 14.96,
+        "prop_iou": 0.818,
+        "prop_nce": 3.22,
+        "prop_hit75": 1,
+        "prop_ms": 50.0
+      },
+      {
+        "filename": "TaiLieuA4_02.jpg",
+        "split": "dev",
+        "tier_id": 2,
+        "tier": "Tầng 2 (Trung bình)",
+        "challenge_score": 0.4871,
+        "bg_edge_density": 0.0153,
+        "boundary_contrast": 0.0475,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 4.28,
+        "prop_iou": 0.2853,
+        "prop_nce": 28.59,
+        "prop_hit75": 0,
+        "prop_ms": 42.47
+      },
+      {
+        "filename": "BaiTap_02.jpg",
+        "split": "eval",
+        "tier_id": 2,
+        "tier": "Tầng 2 (Trung bình)",
+        "challenge_score": 0.4976,
+        "bg_edge_density": 0.0106,
+        "boundary_contrast": 0.0338,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 5.14,
+        "prop_iou": 0.9485,
+        "prop_nce": 1.52,
+        "prop_hit75": 1,
+        "prop_ms": 33.75
+      },
+      {
+        "filename": "TaiLieuA4_05.jpg",
+        "split": "eval",
+        "tier_id": 2,
+        "tier": "Tầng 2 (Trung bình)",
+        "challenge_score": 0.5172,
+        "bg_edge_density": 0.0265,
+        "boundary_contrast": 0.1659,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 4.66,
+        "prop_iou": 0.2699,
+        "prop_nce": 22.81,
+        "prop_hit75": 0,
+        "prop_ms": 53.75
+      },
+      {
+        "filename": "BaiTap_03.jpg",
+        "split": "eval",
+        "tier_id": 2,
+        "tier": "Tầng 2 (Trung bình)",
+        "challenge_score": 0.521,
+        "bg_edge_density": 0.0094,
+        "boundary_contrast": 0.1405,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 5.92,
+        "prop_iou": 0.9005,
+        "prop_nce": 3.47,
+        "prop_hit75": 1,
+        "prop_ms": 63.43
+      },
+      {
+        "filename": "HoaDon_02.jpg",
+        "split": "eval",
+        "tier_id": 2,
+        "tier": "Tầng 2 (Trung bình)",
+        "challenge_score": 0.5234,
+        "bg_edge_density": 0.0107,
+        "boundary_contrast": 0.0649,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 7.98,
+        "prop_iou": 0.6186,
+        "prop_nce": 11.51,
+        "prop_hit75": 0,
+        "prop_ms": 56.08
+      },
+      {
+        "filename": "TaiLieuA4_06.jpg",
+        "split": "eval",
+        "tier_id": 3,
+        "tier": "Tầng 3 (Nặng)",
+        "challenge_score": 0.5387,
+        "bg_edge_density": 0.0228,
+        "boundary_contrast": 0.2353,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 7.27,
+        "prop_iou": 0.8261,
+        "prop_nce": 5.41,
+        "prop_hit75": 1,
+        "prop_ms": 57.56
+      },
+      {
+        "filename": "BiaSach_02.jpg",
+        "split": "dev",
+        "tier_id": 3,
+        "tier": "Tầng 3 (Nặng)",
+        "challenge_score": 0.5419,
+        "bg_edge_density": 0.0208,
+        "boundary_contrast": 0.0051,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 11.07,
+        "prop_iou": 0.3079,
+        "prop_nce": 26.68,
+        "prop_hit75": 0,
+        "prop_ms": 45.95
+      },
+      {
+        "filename": "TaiLieuA4_07.jpg",
+        "split": "eval",
+        "tier_id": 3,
+        "tier": "Tầng 3 (Nặng)",
+        "challenge_score": 0.5463,
+        "bg_edge_density": 0.0126,
+        "boundary_contrast": 0.1338,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 5.23,
+        "prop_iou": 0.7783,
+        "prop_nce": 4.84,
+        "prop_hit75": 1,
+        "prop_ms": 61.14
+      },
+      {
+        "filename": "BaiTap_05.jpg",
+        "split": "eval",
+        "tier_id": 3,
+        "tier": "Tầng 3 (Nặng)",
+        "challenge_score": 0.5587,
+        "bg_edge_density": 0.015,
+        "boundary_contrast": 0.0499,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 4.65,
+        "prop_iou": 0.5782,
+        "prop_nce": 16.25,
+        "prop_hit75": 0,
+        "prop_ms": 75.43
+      },
+      {
+        "filename": "BaiTap_01.jpg",
+        "split": "dev",
+        "tier_id": 3,
+        "tier": "Tầng 3 (Nặng)",
+        "challenge_score": 0.5823,
+        "bg_edge_density": 0.0068,
+        "boundary_contrast": 0.0369,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 8.19,
+        "prop_iou": 0.6356,
+        "prop_nce": 16.57,
+        "prop_hit75": 0,
+        "prop_ms": 61.1
+      },
+      {
+        "filename": "TaiLieuA4_10.jpg",
+        "split": "eval",
+        "tier_id": 3,
+        "tier": "Tầng 3 (Nặng)",
+        "challenge_score": 0.6527,
+        "bg_edge_density": 0.0351,
+        "boundary_contrast": 0.0703,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 6.91,
+        "prop_iou": 0.7866,
+        "prop_nce": 6.13,
+        "prop_hit75": 1,
+        "prop_ms": 87.77
+      },
+      {
+        "filename": "BiaSach_03.jpg",
+        "split": "eval",
+        "tier_id": 3,
+        "tier": "Tầng 3 (Nặng)",
+        "challenge_score": 0.7213,
+        "bg_edge_density": 0.053,
+        "boundary_contrast": 0.1133,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 5.5,
+        "prop_iou": 0.6964,
+        "prop_nce": 4.75,
+        "prop_hit75": 0,
+        "prop_ms": 38.63
+      },
+      {
+        "filename": "HoaDon_04.jpg",
+        "split": "eval",
+        "tier_id": 3,
+        "tier": "Tầng 3 (Nặng)",
+        "challenge_score": 0.7952,
+        "bg_edge_density": 0.0593,
+        "boundary_contrast": 0.0383,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 5.58,
+        "prop_iou": 0.5418,
+        "prop_nce": 8.9,
+        "prop_hit75": 0,
+        "prop_ms": 61.05
+      },
+      {
+        "filename": "BaiTap_04.jpg",
+        "split": "eval",
+        "tier_id": 3,
+        "tier": "Tầng 3 (Nặng)",
+        "challenge_score": 0.8674,
+        "bg_edge_density": 0.0651,
+        "boundary_contrast": 0.0503,
+        "base_iou": 0.0,
+        "base_nce": 100.0,
+        "base_hit75": 0,
+        "base_ms": 8.08,
+        "prop_iou": 0.4733,
+        "prop_nce": 7.71,
+        "prop_hit75": 0,
+        "prop_ms": 62.0
+      }
+    ]
+  },
+  "E2": {
+    "canny_sweep": [
+      {
+        "param": "Canny thấp (25, 75) - Quá nhạy nhiễu vân gỗ",
+        "dev_iou": 0.653,
+        "dev_acc75": 50.0
+      },
+      {
+        "param": "Canny chuẩn (75, 200) - Cố định trung bình",
+        "dev_iou": 0.705,
+        "dev_acc75": 66.7
+      },
+      {
+        "param": "Canny cao (140, 240) - Đứt gãy biên yếu",
+        "dev_iou": 0.705,
+        "dev_acc75": 66.7
+      },
+      {
+        "param": "Robust Otsu-Canny đa kênh (Đề xuất)",
+        "dev_iou": 0.652,
+        "dev_acc75": 50.0
+      }
+    ],
+    "hsv_sweep": [
+      {
+        "param": "S_max = 20 (Quá chặt, khuyết giấy ngà/bóng ấm)",
+        "s_max": 20,
+        "dev_iou": 0.672,
+        "dev_acc75": 50.0
+      },
+      {
+        "param": "S_max = 48 (Tối ưu cân bằng giấy trắng - nền gỗ)",
+        "s_max": 48,
+        "dev_iou": 0.652,
+        "dev_acc75": 50.0
+      },
+      {
+        "param": "S_max = 85 (Lỏng, bắt đầu lẫn nền bàn gỗ nhạt)",
+        "s_max": 85,
+        "dev_iou": 0.634,
+        "dev_acc75": 33.3
+      },
+      {
+        "param": "S_max = 130 (Quá lỏng, gộp cả mặt bàn vào giấy)",
+        "s_max": 130,
+        "dev_iou": 0.606,
+        "dev_acc75": 33.3
+      }
+    ],
+    "ring_sweep": [
+      {
+        "param": "k_ring = 5px (Quá hẹp, nhạy với viền mờ/bóng mép)",
+        "ring_px": 5,
+        "dev_iou": 0.655,
+        "dev_acc75": 50.0
+      },
+      {
+        "param": "k_ring = 15px (Tối ưu đo độ nhảy bậc biên giấy-nền)",
+        "ring_px": 15,
+        "dev_iou": 0.652,
+        "dev_acc75": 50.0
+      },
+      {
+        "param": "k_ring = 39px (Quá rộng, chạm vào chữ đen bên trong)",
+        "ring_px": 39,
+        "dev_iou": 0.652,
+        "dev_acc75": 50.0
+      }
+    ],
+    "intermediate_steps_image": "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E2_parameter_study\\e2_intermediate_pipeline_steps.jpg"
+  },
+  "E3": [
+    {
+      "variant": "A0: Baseline (Canny cố định + Max-Area RDP)",
+      "tier1_iou": 0.464,
+      "tier2_iou": 0.183,
+      "tier3_iou": 0.0,
+      "eval_mean_iou": 0.203,
+      "eval_acc75": 15.0
+    },
+    {
+      "variant": "A1: Bỏ ứng viên phân vùng HSV/Otsu (w/o HSV Candidates)",
+      "tier1_iou": 0.621,
+      "tier2_iou": 0.417,
+      "tier3_iou": 0.292,
+      "eval_mean_iou": 0.435,
+      "eval_acc75": 25.0
+    },
+    {
+      "variant": "A2: Bỏ chấm điểm tương phản vành đai (w/o Ring Scoring)",
+      "tier1_iou": 0.753,
+      "tier2_iou": 0.497,
+      "tier3_iou": 0.423,
+      "eval_mean_iou": 0.548,
+      "eval_acc75": 25.0
+    },
+    {
+      "variant": "A3: Bỏ dò biên thích nghi Otsu-CLAHE (w/o Robust Edge)",
+      "tier1_iou": 0.92,
+      "tier2_iou": 0.698,
+      "tier3_iou": 0.669,
+      "eval_mean_iou": 0.754,
+      "eval_acc75": 60.0
+    },
+    {
+      "variant": "Full P: Phương pháp đề xuất đầy đủ (Proposed Full)",
+      "tier1_iou": 0.91,
+      "tier2_iou": 0.659,
+      "tier3_iou": 0.669,
+      "eval_mean_iou": 0.738,
+      "eval_acc75": 60.0
+    }
+  ],
+  "E4": {
+    "stress_curve": [
+      {
+        "alpha": 0.0,
+        "mean_delta_luma": 40.3,
+        "base_iou": 0.508,
+        "prop_iou": 0.814,
+        "prop_acc75": 75.0
+      },
+      {
+        "alpha": 0.25,
+        "mean_delta_luma": 30.3,
+        "base_iou": 0.509,
+        "prop_iou": 0.855,
+        "prop_acc75": 75.0
+      },
+      {
+        "alpha": 0.5,
+        "mean_delta_luma": 20.2,
+        "base_iou": 0.348,
+        "prop_iou": 0.742,
+        "prop_acc75": 62.5
+      },
+      {
+        "alpha": 0.7,
+        "mean_delta_luma": 12.2,
+        "base_iou": 0.0,
+        "prop_iou": 0.354,
+        "prop_acc75": 0.0
+      },
+      {
+        "alpha": 0.82,
+        "mean_delta_luma": 7.3,
+        "base_iou": 0.0,
+        "prop_iou": 0.368,
+        "prop_acc75": 0.0
+      },
+      {
+        "alpha": 0.92,
+        "mean_delta_luma": 3.3,
+        "base_iou": 0.0,
+        "prop_iou": 0.362,
+        "prop_acc75": 0.0
+      }
+    ],
+    "stress_image": "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E4_breaking_point\\e4_controlled_breaking_point_curve.jpg",
+    "natural_failures": [
+      {
+        "filename": "TaiLieuA4_02.jpg",
+        "prop_iou": 0.285,
+        "image": "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E4_breaking_point\\e4_natural_failure_TaiLieuA4_02.jpg"
+      },
+      {
+        "filename": "BiaSach_02.jpg",
+        "prop_iou": 0.308,
+        "image": "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E4_breaking_point\\e4_natural_failure_BiaSach_02.jpg"
+      }
+    ]
+  }
+}

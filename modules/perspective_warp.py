@@ -10,6 +10,7 @@ Mục tiêu:
 """
 
 from typing import Tuple, Optional
+import math
 import os
 import sys
 import cv2
@@ -201,124 +202,188 @@ def four_point_transform(
 def _find_best_document_quad_small(
     resized: np.ndarray,
     edge_mask: np.ndarray,
-    min_area_ratio: float = 0.06
+    min_area_ratio: float = 0.05,
+    use_hsv_candidates: bool = True,
+    use_ring_scoring: bool = True,
 ) -> Optional[np.ndarray]:
     """
-    Đánh giá và lựa chọn tứ giác tài liệu tốt nhất từ đa nguồn ứng viên:
-      1. Mặt nạ biên hình thái học (Robust Canny + Otsu Edge).
-      2. Mặt nạ vùng giấy sáng khử chữ (Morphological Text-Suppressed HSV Paper Mask)
-         giúp bắt trọn mặt giấy ngay cả khi tờ giấy chạm sát mép khung hình hoặc có bóng đổ.
-      3. Mặt nạ phân ngưỡng Otsu trên ảnh đã khử chữ viết bên trong.
+    Đánh giá và lựa chọn tứ giác tài liệu tối ưu bằng hàm mục tiêu kết hợp:
+      - Độ tinh khiết bề mặt nội vùng (Interior Surface Purity) trên không gian HSV/Otsu.
+      - Độ tương phản vành đai biên (Boundary Ring Contrast Δ_ring) giữa dải biên trong
+        và dải biên ngoài chu vi tứ giác trên cả kênh Độ sáng (Luma) và Độ bão hòa (Saturation),
+        giúp loại bỏ các khung nền bàn lớn bao trùm tờ giấy.
+      - Hỗ trợ bật/tắt từng thành phần (`use_hsv_candidates`, `use_ring_scoring`) phục vụ
+        thí nghiệm Ablation Study (E3).
     """
     h, w = resized.shape[:2]
     img_area = float(h * w)
 
-    # Chuyển sang không gian màu HSV trên ảnh làm mượt nhẹ để bảo toàn độ bão hòa màu thực (tránh lệch màu do MORPH_CLOSE trên 3 kênh BGR)
     blurred_bgr = cv2.GaussianBlur(resized, (5, 5), 0)
     hsv = cv2.cvtColor(blurred_bgr, cv2.COLOR_BGR2HSV)
+    sat_chan = hsv[:, :, 1]
 
-    # Làm mờ các nét chữ đen mảnh bên trong trang giấy trên kênh xám bằng phép Đóng hình thái học (MORPH_CLOSE)
     gray_raw = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
     k_text = cv2.getStructuringElement(cv2.MORPH_RECT, (11, 11))
     gray_closed = cv2.morphologyEx(gray_raw, cv2.MORPH_CLOSE, k_text, iterations=2)
 
-    # Mặt nạ nhận diện bề mặt giấy (độ sáng cao, độ bão hòa màu thấp)
     paper_surface = cv2.inRange(
         hsv,
         np.array([0, 0, 140], dtype=np.uint8),
-        np.array([179, 45, 255], dtype=np.uint8),
+        np.array([179, 48, 255], dtype=np.uint8),
     )
-    if cv2.countNonZero(paper_surface) < 0.06 * img_area:
+    if cv2.countNonZero(paper_surface) < 0.05 * img_area:
         paper_surface = cv2.inRange(
             hsv,
-            np.array([0, 0, 125], dtype=np.uint8),
-            np.array([179, 60, 255], dtype=np.uint8),
+            np.array([0, 0, 120], dtype=np.uint8),
+            np.array([179, 68, 255], dtype=np.uint8),
         )
 
     candidates = []
 
-    # Ứng viên 1: Từ mặt nạ biên Canny + Otsu (Robust Edge)
+    # Ứng viên 1: Từ mặt nạ biên liên kết Canny + Otsu (Chương 3)
     q_edge = get_paper_contour(edge_mask, min_area_ratio=min_area_ratio)
     if q_edge is not None:
         candidates.append(("edge", q_edge))
 
-    # Ứng viên 2: Từ mặt nạ vùng giấy HSV sau khi xóa chữ mảnh (hiệu quả cao khi giấy chạm viền ảnh)
-    for s_max, v_min in ((42, 140), (45, 125), (75, 135)):
-        m_hsv = cv2.inRange(
-            hsv,
-            np.array([0, 0, v_min], dtype=np.uint8),
-            np.array([179, s_max, 255], dtype=np.uint8),
-        )
-        m_hsv = cv2.morphologyEx(
-            m_hsv,
-            cv2.MORPH_CLOSE,
-            cv2.getStructuringElement(cv2.MORPH_RECT, (11, 11)),
-            iterations=2,
-        )
-        m_hsv = cv2.morphologyEx(
-            m_hsv,
-            cv2.MORPH_OPEN,
-            cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5)),
-            iterations=1,
-        )
-        cnts, _ = cv2.findContours(m_hsv, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        cnts = sorted(cnts, key=cv2.contourArea, reverse=True)[:3]
-        for c in cnts:
-            if cv2.contourArea(c) < 0.08 * img_area:
-                continue
-            hull = cv2.convexHull(c)
-            q = _quad_from_contour(hull, (0.01, 0.015, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08))
-            if q is not None:
-                candidates.append((f"hsv_{s_max}", q))
-            box = cv2.boxPoints(cv2.minAreaRect(hull)).astype("float32")
-            candidates.append((f"hsv_rect_{s_max}", box))
+    # Thêm các contour con độc lập từ Canny để không bỏ sót tài liệu nhỏ nằm giữa bàn nhiễu
+    thick_edge = cv2.dilate(edge_mask, np.ones((3, 3), np.uint8), iterations=1)
+    cnts_e, _ = cv2.findContours(thick_edge, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+    cnts_e = sorted(cnts_e, key=cv2.contourArea, reverse=True)[:12]
+    for ce in cnts_e:
+        if not (min_area_ratio * img_area <= cv2.contourArea(ce) <= 0.96 * img_area):
+            continue
+        qe = _quad_from_contour(ce, (0.015, 0.02, 0.03, 0.04, 0.05))
+        if qe is not None:
+            candidates.append(("edge_sub", qe))
 
-    # Ứng viên 3: Từ phân ngưỡng Otsu trên ảnh đã khử chữ
-    _, m_otsu = cv2.threshold(
-        cv2.GaussianBlur(gray_closed, (5, 5), 0),
-        0,
-        255,
-        cv2.THRESH_BINARY + cv2.THRESH_OTSU,
-    )
-    q_otsu = get_paper_contour(m_otsu, min_area_ratio=0.08)
-    if q_otsu is not None:
-        candidates.append(("otsu", q_otsu))
-    else:
-        q_otsu_inv = get_paper_contour(cv2.bitwise_not(m_otsu), min_area_ratio=0.08)
-        if q_otsu_inv is not None:
-            candidates.append(("otsu_inv", q_otsu_inv))
+    # Ứng viên 2: Từ phân vùng không gian màu HSV + Hình thái học (Chương 4)
+    if use_hsv_candidates:
+        for s_max, v_min in ((38, 155), (45, 140), (58, 130), (75, 145)):
+            m_hsv = cv2.inRange(
+                hsv,
+                np.array([0, 0, v_min], dtype=np.uint8),
+                np.array([179, s_max, 255], dtype=np.uint8),
+            )
+            m_hsv = cv2.morphologyEx(
+                m_hsv,
+                cv2.MORPH_OPEN,
+                cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5)),
+                iterations=1,
+            )
+            m_hsv = cv2.morphologyEx(
+                m_hsv,
+                cv2.MORPH_CLOSE,
+                cv2.getStructuringElement(cv2.MORPH_RECT, (9, 9)),
+                iterations=2,
+            )
+            cnts, _ = cv2.findContours(m_hsv, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+            cnts = sorted(cnts, key=cv2.contourArea, reverse=True)[:4]
+            for c in cnts:
+                if cv2.contourArea(c) < min_area_ratio * img_area:
+                    continue
+                hull = cv2.convexHull(c)
+                q = _quad_from_contour(hull, (0.01, 0.015, 0.02, 0.03, 0.04, 0.05, 0.06))
+                if q is not None:
+                    candidates.append((f"hsv_{s_max}", q))
+                box = cv2.boxPoints(cv2.minAreaRect(hull)).astype("float32")
+                candidates.append((f"hsv_rect_{s_max}", box))
+
+        # Ứng viên 3: Từ phân ngưỡng Otsu toàn cục trên ảnh đã khử chữ
+        _, m_otsu = cv2.threshold(
+            cv2.GaussianBlur(gray_closed, (5, 5), 0),
+            0,
+            255,
+            cv2.THRESH_BINARY + cv2.THRESH_OTSU,
+        )
+        cnts_o, _ = cv2.findContours(m_otsu, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        cnts_o = sorted(cnts_o, key=cv2.contourArea, reverse=True)[:3]
+        for co in cnts_o:
+            if cv2.contourArea(co) < min_area_ratio * img_area:
+                continue
+            hull_o = cv2.convexHull(co)
+            qo = _quad_from_contour(hull_o, (0.015, 0.02, 0.03, 0.04, 0.05))
+            if qo is not None:
+                candidates.append(("otsu", qo))
+            candidates.append(("otsu_rect", cv2.boxPoints(cv2.minAreaRect(hull_o)).astype("float32")))
+
+    if not candidates:
+        return None
+
+    # Nếu tắt hàm chấm điểm vành đai (Ablation E3), trả về ứng viên có diện tích lớn nhất hợp lệ
+    if not use_ring_scoring:
+        valid = []
+        for _, q in candidates:
+            q_ord = order_points(q)
+            if cv2.isContourConvex(q_ord.reshape(4, 1, 2)):
+                ar = abs(cv2.contourArea(q_ord)) / img_area
+                if min_area_ratio <= ar <= 0.98:
+                    valid.append((ar, q_ord))
+        if not valid:
+            return None
+        valid.sort(key=lambda x: x[0], reverse=True)
+        return valid[0][1]
 
     best_q = None
     best_score = -1.0
+    k_ring = cv2.getStructuringElement(cv2.MORPH_RECT, (15, 15))
 
     for src, q in candidates:
         q = order_points(q)
+        if not cv2.isContourConvex(q.reshape(4, 1, 2)):
+            continue
+
         q_eval = q.copy()
         q_eval[:, 0] = np.clip(q_eval[:, 0], 0, w - 1)
         q_eval[:, 1] = np.clip(q_eval[:, 1], 0, h - 1)
 
-        if not cv2.isContourConvex(q.reshape(4, 1, 2)):
-            continue
-
         poly_mask = np.zeros((h, w), dtype=np.uint8)
         cv2.fillPoly(poly_mask, [q_eval.astype(np.int32)], 255)
-        mask_pixels = max(1.0, float(cv2.countNonZero(poly_mask)))
+        mask_pixels = float(cv2.countNonZero(poly_mask))
         area_ratio = mask_pixels / img_area
         if area_ratio < min_area_ratio or area_ratio > 0.985:
             continue
 
-        inside_paper = cv2.countNonZero(cv2.bitwise_and(paper_surface, poly_mask)) / mask_pixels
+        # 1. Độ tinh khiết bề mặt giấy bên trong tứ giác
+        inside_paper = cv2.countNonZero(cv2.bitwise_and(paper_surface, poly_mask)) / max(1.0, mask_pixels)
 
-        dilated = cv2.dilate(poly_mask, np.ones((15, 15), np.uint8), iterations=1)
-        ring = cv2.subtract(dilated, poly_mask)
-        in_val = cv2.mean(gray_closed, mask=poly_mask)[0]
-        out_val = cv2.mean(gray_closed, mask=ring)[0] if cv2.countNonZero(ring) > 50 else in_val - 30.0
-        contrast = max(0.0, (in_val - out_val) / 255.0)
+        # 2. Độ tương phản vành đai biên (Inner Ring vs Outer Ring dọc theo 4 cạnh tứ giác)
+        eroded = cv2.erode(poly_mask, k_ring, iterations=1)
+        dilated = cv2.dilate(poly_mask, k_ring, iterations=1)
+        inner_ring = cv2.subtract(poly_mask, eroded)
+        outer_ring = cv2.subtract(dilated, poly_mask)
+
+        n_in = cv2.countNonZero(inner_ring)
+        n_out = cv2.countNonZero(outer_ring)
+        if n_in > 30 and n_out > 30:
+            luma_in = cv2.mean(gray_closed, mask=inner_ring)[0]
+            luma_out = cv2.mean(gray_closed, mask=outer_ring)[0]
+            sat_in = cv2.mean(sat_chan, mask=inner_ring)[0]
+            sat_out = cv2.mean(sat_chan, mask=outer_ring)[0]
+            # Chênh lệch độ sáng (giấy sáng hơn nền) + chênh lệch độ bão hòa (nền gỗ/màu đậm hơn giấy trắng)
+            delta_luma = max(0.0, luma_in - luma_out) / 255.0
+            delta_sat = max(0.0, sat_out - sat_in) / 255.0
+            ring_contrast = min(1.0, 2.6 * delta_luma + 1.8 * delta_sat)
+        else:
+            # Khung sát toàn bộ 4 mép ảnh (không có outer_ring): chỉ chấp nhận nếu toàn ảnh thực sự là mặt giấy đồng nhất
+            ring_contrast = 0.25 if inside_paper > 0.88 else 0.02
+
+        # 3. Trọng số diện tích dưới tuyến tính (tránh khung nền lớn nuốt trọn tờ giấy nhỏ ở giữa)
+        area_term = math.sqrt(min(area_ratio, 0.65))
+
+        # Phạt các khung chạm >= 3 viền ảnh khi độ tinh khiết giấy không cao (tránh bắt nhầm viền khung ảnh)
+        border_margin = 6.0
+        touches = (
+            int(np.min(q_eval[:, 0]) <= border_margin)
+            + int(np.max(q_eval[:, 0]) >= w - 1 - border_margin)
+            + int(np.min(q_eval[:, 1]) <= border_margin)
+            + int(np.max(q_eval[:, 1]) >= h - 1 - border_margin)
+        )
+        border_penalty = 0.55 if (touches >= 3 and area_ratio > 0.78 and inside_paper < 0.85) else 1.0
 
         purity = inside_paper * inside_paper
-        score = area_ratio * (0.65 * purity + 0.35 * min(1.0, contrast * 3.5 + 0.2))
-        if src == "edge" and area_ratio >= 0.28 and inside_paper >= 0.85:
-            score *= 1.10
+        score = area_term * (0.45 * purity + 0.55 * ring_contrast) * border_penalty
+        if src.startswith("edge") and inside_paper >= 0.80 and ring_contrast >= 0.25:
+            score *= 1.08
 
         if score > best_score:
             best_score = score
@@ -329,19 +394,17 @@ def _find_best_document_quad_small(
 
 def warp_document_pipeline(
     image: np.ndarray,
-    target_process_height: int = 600
+    target_process_height: int = 600,
+    use_robust_edge: bool = True,
+    use_hsv_candidates: bool = True,
+    use_ring_scoring: bool = True,
 ) -> Tuple[Optional[np.ndarray], Optional[np.ndarray], Optional[np.ndarray]]:
     """
-    Quy trình ghép nối liên tục:
-    Ảnh gốc -> Resize chuẩn hóa -> Dò biên vững chắc -> Tìm 4 đỉnh toàn trang -> Map về ảnh gốc -> Nắn phẳng.
+    Quy trình ghép nối liên tục (Phương pháp đề xuất P):
+    Ảnh gốc -> Resize chuẩn hóa -> Dò biên đa kênh -> Sinh & chấm điểm ứng viên tứ giác -> Map về ảnh gốc -> Nắn phẳng.
 
-    Args:
-        image (np.ndarray): Ảnh tài liệu gốc.
-        target_process_height (int): Chiều cao thu nhỏ để xử lý nhanh (mặc định 600px).
-
-    Returns:
-        Tuple[Optional[np.ndarray], Optional[np.ndarray], Optional[np.ndarray]]:
-            (warped, orig_corners, edge_mask)
+    Các cờ `use_robust_edge`, `use_hsv_candidates`, `use_ring_scoring` cho phép bật/tắt từng cơ chế
+    trong thí nghiệm Ablation Study (E3) mà không làm thay đổi API mặc định của ứng dụng.
     """
     if image is None:
         raise ValueError("Ảnh đầu vào là None. Vui lòng kiểm tra lại đường dẫn.")
@@ -349,11 +412,21 @@ def warp_document_pipeline(
     # 1. Resize chuẩn hóa
     resized, ratio = resize_image_with_ratio(image, target_height=target_process_height)
 
-    # 2. Dò biên hình thái học kết hợp
-    edge_mask = robust_edge_detection(resized)
+    # 2. Dò biên: Robust Edge (Otsu + CLAHE + HSV) hoặc Canny cố định khi chạy Ablation
+    if use_robust_edge:
+        edge_mask = robust_edge_detection(resized)
+    else:
+        gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY) if resized.ndim == 3 else resized
+        edge_mask = cv2.Canny(cv2.GaussianBlur(gray, (5, 5), 0), 75, 200)
 
-    # 3. Tìm tứ giác tài liệu tối ưu (kết hợp biên Canny/Otsu và phân đoạn mặt giấy khử chữ)
-    corners_small = _find_best_document_quad_small(resized, edge_mask, min_area_ratio=0.04)
+    # 3. Tìm tứ giác tài liệu tối ưu bằng hàm mục tiêu Độ tinh khiết & Tương phản vành đai biên
+    corners_small = _find_best_document_quad_small(
+        resized,
+        edge_mask,
+        min_area_ratio=0.04,
+        use_hsv_candidates=use_hsv_candidates,
+        use_ring_scoring=use_ring_scoring,
+    )
 
     if corners_small is None:
         return None, None, edge_mask
@@ -383,7 +456,7 @@ if __name__ == "__main__":
     print("CHẠY THỬ NGHIỆM MODULE 2: TRÍCH XUẤT 4 GÓC & NẮN THẲNG GÓC NHÌN")
     print("=" * 65)
 
-    test_path = os.path.join("dataset", "raw", "sample_doc_skewed.png")
+    test_path = os.path.join("dataset", "raw", "TaiLieuA4_01.jpg")
     if len(sys.argv) > 1:
         test_path = sys.argv[1]
 

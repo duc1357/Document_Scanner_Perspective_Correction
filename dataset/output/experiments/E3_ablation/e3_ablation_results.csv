@@ -1,0 +1,6 @@
+﻿variant,tier1_iou,tier2_iou,tier3_iou,eval_mean_iou,eval_acc75
+A0: Baseline (Canny cố định + Max-Area RDP),0.464,0.183,0.0,0.203,15.0
+A1: Bỏ ứng viên phân vùng HSV/Otsu (w/o HSV Candidates),0.621,0.417,0.292,0.435,25.0
+A2: Bỏ chấm điểm tương phản vành đai (w/o Ring Scoring),0.753,0.497,0.423,0.548,25.0
+A3: Bỏ dò biên thích nghi Otsu-CLAHE (w/o Robust Edge),0.92,0.698,0.669,0.754,60.0
+Full P: Phương pháp đề xuất đầy đủ (Proposed Full),0.91,0.659,0.669,0.738,60.0

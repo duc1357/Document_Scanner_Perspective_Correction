@@ -27,6 +27,11 @@ from .image_enhancer import (
     adaptive_threshold,
     enhance_document,
 )
+from .baseline_scanner import (
+    baseline_detect_quad,
+    baseline_warp_pipeline,
+    baseline_otsu_binarize,
+)
 
 __all__ = [
     # Module 1
@@ -51,4 +56,8 @@ __all__ = [
     "sharpen_text",
     "adaptive_threshold",
     "enhance_document",
+    # Baseline
+    "baseline_detect_quad",
+    "baseline_warp_pipeline",
+    "baseline_otsu_binarize",
 ]

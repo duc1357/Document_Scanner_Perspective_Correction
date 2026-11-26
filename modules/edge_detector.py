@@ -278,7 +278,7 @@ if __name__ == "__main__":
     print("=" * 60)
 
     # Đọc ảnh mẫu chụp nghiêng từ dataset nếu có, nếu chưa có thì tạo ảnh giả lập
-    sample_path = os.path.join("dataset", "raw", "sample_doc_skewed.png")
+    sample_path = os.path.join("dataset", "raw", "TaiLieuA4_01.jpg")
     if os.path.exists(sample_path):
         print(f"[*] Đọc ảnh mẫu thực nghiệm: {sample_path}")
         test_image = cv2.imread(sample_path)

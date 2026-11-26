@@ -8,15 +8,27 @@ venv/
 .venv/
 env/
 
-# PyInstaller / Build
+# PyInstaller / Build (not part of source submission)
 build/
 dist/
 *.spec
-!DocuScan.spec
 *.exe
+build_exe.py
 
-# Course slides (local reference only)
+# Course slides & instructor guidelines (local reference only)
 tailieuhoc/
+Computer_Vision 32.pdf
+
+# Internal study notes & legacy weekly scratch files (excluded from final submission)
+docs/BO_CAU_HOI_VAN_DAP_5_THANH_VIEN.md
+docs/BENCHMARK_REPORT_WEEK6.md
+docs/theory_module*.md
+dataset/raw/sample_doc_skewed.png
+dataset/output/*
+!dataset/output/.gitkeep
+!dataset/output/experiments/
+tools/*
+!tools/run_experiments_e1_e4.py
 
 # IDE configs
 .vscode/
