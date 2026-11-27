@@ -4,7 +4,7 @@
 - **Trường:** Đại học Giao thông Vận tải TP. Hồ Chí Minh (UT-HCMC)
 - **Học phần:** Xử lý ảnh và Thị giác máy tính (`121036`) — Số tín chỉ: `3`
 - **Giảng viên hướng dẫn:** TS. Võ Thượng Anh
-- **Nhóm thực hiện:** 5 thành viên (TV1 – Trưởng nhóm, TV2 – nTrường, TV3 – Pháp, TV4 – dPhúc, TV5 – Khánh)
+- **Nhóm thực hiện (5 thành viên):** Lê Minh Đức (`045205004105` – Trưởng nhóm), Phan Nhật Trường (`080206005713`), Lê Quang Pháp (`087205005126`), Nguyễn Duy Phúc (`060206005522`), Hoàng Quốc Khánh (`044205005486`)
 
 ---
 
@@ -248,12 +248,15 @@ Hai ca thất bại tự nhiên điển hình được lưu tại [`e4_natural_f
 
 ## 11. Phụ Lục
 
-### 11.1. Bảng Phân công Nhiệm vụ 5 Thành viên
-- **TV1 (Trưởng nhóm):** Phụ trách Module 1 ([`modules/edge_detector.py`](../modules/edge_detector.py)), thiết kế Tuyên bố thách thức & kiểm định E1/E2.
-- **TV2 (nTrường):** Phụ trách Module 2 ([`modules/perspective_warp.py`](../modules/perspective_warp.py)), hàm mục tiêu vành đai biên $J(Q)$, Baseline ([`modules/baseline_scanner.py`](../modules/baseline_scanner.py)) & Ablation E3.
-- **TV3 (Pháp):** Phụ trách Module 3 ([`modules/orientation_corrector.py`](../modules/orientation_corrector.py)), bộ ảnh mẫu chuẩn $0^\circ$ ([`assets/templates/`](../assets/templates)) & đối sánh ORB + RANSAC.
-- **TV4 (dPhúc):** Phụ trách Module 4 ([`modules/image_enhancer.py`](../modules/image_enhancer.py)), khử bóng Gaussian, làm nét Laplacian & thực nghiệm điểm gãy E4.
-- **TV5 (Khánh):** Phụ trách Giao diện Desktop `DocuScan` ([`desktop_app.py`](../desktop_app.py)), ghép xuất Multi-page Searchable PDF A4, gán nhãn Ground Truth 26 ảnh thực tế & tổng hợp báo cáo.
+### 11.1. Bảng Phân công Nhiệm vụ & Đóng góp của các Thành viên
+
+| STT | Họ và Tên | Mã số sinh viên (MSSV) | Nhiệm vụ thực hiện cụ thể | Tỷ lệ đóng góp |
+| :-: | :--- | :---: | :--- | :---: |
+| 01 | **Lê Minh Đức** *(Trưởng nhóm)* | `045205004105` | Phụ trách **Module 1** ([`modules/edge_detector.py`](../modules/edge_detector.py): Grayscale, Gaussian Blur, Canny, Otsu Edge); thiết kế Tuyên bố thách thức A–B–C; kiểm định Thí nghiệm E1 & E2; quản lý tích hợp mã nguồn GitHub. | **100%** |
+| 02 | **Phan Nhật Trường** | `080206005713` | Phụ trách **Module 2** ([`modules/perspective_warp.py`](../modules/perspective_warp.py): đề xuất ứng viên đa kênh HSV–Otsu, hàm mục tiêu vành đai biên $J(Q)$, Homography Inverse Warping); cài đặt `Baseline` ([`modules/baseline_scanner.py`](../modules/baseline_scanner.py)) & Ablation Study E3. | **100%** |
+| 03 | **Lê Quang Pháp** | `087205005126` | Phụ trách **Module 3** ([`modules/orientation_corrector.py`](../modules/orientation_corrector.py): trích xuất đặc trưng nhị phân ORB, đối sánh khoảng cách Hamming + Lowe Ratio + lọc ngoại lai RANSAC & Deskew); xây dựng tập ảnh mẫu chuẩn $0^\circ$ ([`assets/templates/`](../assets/templates)). | **100%** |
+| 04 | **Nguyễn Duy Phúc** | `060206005522` | Phụ trách **Module 4** ([`modules/image_enhancer.py`](../modules/image_enhancer.py): khử bóng đổ chuẩn hóa sáng Gaussian, làm sắc nét văn bản bằng toán tử Laplacian & nhị phân hóa thích nghi cục bộ); thực nghiệm kiểm tra điểm gãy E4. | **100%** |
+| 05 | **Hoàng Quốc Khánh** | `044205005486` | Phụ trách **Module 5** ([`desktop_app.py`](../desktop_app.py), [`main_app.py`](../main_app.py): giao diện Desktop `DocuScan` & tiện ích xuất Multi-page Searchable PDF chuẩn A4); thu thập và gán nhãn Ground Truth 26 ảnh thực tế; tổng hợp báo cáo & Live Demo. | **100%** |
 
 ### 11.2. Danh mục Tệp Kết quả & Hình ảnh Thực nghiệm E1 – E4
 - Tệp nhãn Ground Truth & Phân tầng JSON: [`dataset/ground_truth_stratified.json`](../dataset/ground_truth_stratified.json)
