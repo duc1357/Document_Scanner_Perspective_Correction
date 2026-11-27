@@ -4,7 +4,14 @@
 - **Trường:** Đại học Giao thông Vận tải TP. Hồ Chí Minh (UT-HCMC)
 - **Học phần:** Xử lý ảnh và Thị giác máy tính (`121036`) — Số tín chỉ: `3`
 - **Giảng viên hướng dẫn:** TS. Võ Thượng Anh
-- **Nhóm thực hiện (5 thành viên):** Lê Minh Đức (`045205004105` – Trưởng nhóm), Phan Nhật Trường (`080206005713`), Lê Quang Pháp (`087205005126`), Nguyễn Duy Phúc (`060206005522`), Hoàng Quốc Khánh (`044205005486`)
+
+| Mã số sinh viên (MSSV) | Họ và Tên | Đóng góp |
+| :---: | :--- | :---: |
+| `045205004105` | **Lê Minh Đức** *(Trưởng nhóm)* | **100%** |
+| `080206005713` | **Phan Nhật Trường** | **100%** |
+| `087205005126` | **Lê Quang Pháp** | **100%** |
+| `060206005522` | **Nguyễn Duy Phúc** | **100%** |
+| `044205005486` | **Hoàng Quốc Khánh** | **100%** |
 
 ---
 
