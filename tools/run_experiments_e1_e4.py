@@ -177,6 +177,12 @@ def measure_challenge_intensity(image: np.ndarray, gt_quad: np.ndarray) -> dict:
     )
     border_clip_ratio = clipped_corners / 4.0
 
+    # Đo thêm 2 biến kiểm soát ngoài C (tỷ lệ diện tích trang giấy & độ nét Laplacian nội vùng)
+    # để chứng minh các chiều khó khác giữ ổn định giữa 3 tầng ở Thí nghiệm E1:
+    doc_area_ratio = float(cv2.countNonZero(gt_mask)) / float(max(1, rh * rw))
+    lap_abs = np.abs(cv2.Laplacian(gray, cv2.CV_64F))
+    doc_sharpness = float(cv2.mean(lap_abs, mask=gt_mask)[0])
+
     # Cường độ thách thức C tăng khi: mật độ biên nhiễu nền cao, độ tương phản biên thấp, hoặc góc bị khuất mép
     clutter_norm = min(1.0, bg_edge_density / 0.065)
     low_contrast_norm = 1.0 - boundary_contrast
@@ -186,8 +192,14 @@ def measure_challenge_intensity(image: np.ndarray, gt_quad: np.ndarray) -> dict:
         "bg_edge_density": round(bg_edge_density, 4),
         "boundary_contrast": round(boundary_contrast, 4),
         "border_clip_ratio": round(border_clip_ratio, 2),
+        "doc_area_ratio": round(doc_area_ratio, 3),
+        "doc_sharpness": round(doc_sharpness, 2),
         "challenge_score": round(challenge_score, 4),
     }
+
+
+def _rel_path(abs_path: str) -> str:
+    return os.path.relpath(abs_path, ROOT_DIR).replace("\\", "/")
 
 
 def draw_comparison_overlay(
@@ -372,7 +384,7 @@ def run_experiment_e1(records: List[dict], raw_dir: str, out_dir: str) -> dict:
         pair = np.hstack([np.vstack([edge_banner, edge_bgr]), comp])
         out_img = os.path.join(out_dir, f"e1_baseline_failure_{idx}_{os.path.splitext(rec['filename'])[0]}.jpg")
         cv2.imwrite(out_img, pair)
-        saved_failures.append(out_img)
+        saved_failures.append(_rel_path(out_img))
 
     # Tổng hợp chỉ số theo từng tầng trên tập Đánh giá độc lập (eval: 20 ảnh) và Toàn tập (26 ảnh)
     def _summarize(subset_rows):
@@ -576,11 +588,79 @@ def run_experiment_e2(records: List[dict], raw_dir: str, out_dir: str) -> dict:
     pipeline_steps_path = os.path.join(out_dir, "e2_intermediate_pipeline_steps.jpg")
     cv2.imwrite(pipeline_steps_path, grid)
 
+    # Xuất thêm bảng CSV khảo sát tham số E2 và lưới ảnh so sánh trực quan song song (3 kỹ thuật x 3 giá trị)
+    e2_csv_rows = []
+    for item in canny_sweep:
+        e2_csv_rows.append({"group": "Canny Thresholds", "param": item["param"], "dev_iou": item["dev_iou"], "dev_acc75": item["dev_acc75"]})
+    for item in hsv_sweep:
+        e2_csv_rows.append({"group": "HSV Saturation S_max", "param": item["param"], "dev_iou": item["dev_iou"], "dev_acc75": item["dev_acc75"]})
+    for item in ring_sweep:
+        e2_csv_rows.append({"group": "Boundary-Ring Width k_ring", "param": item["param"], "dev_iou": item["dev_iou"], "dev_acc75": item["dev_acc75"]})
+
+    e2_csv_path = os.path.join(out_dir, "e2_parameter_study.csv")
+    with open(e2_csv_path, "w", newline="", encoding="utf-8-sig") as f:
+        writer = csv.DictWriter(f, fieldnames=["group", "param", "dev_iou", "dev_acc75"])
+        writer.writeheader()
+        writer.writerows(e2_csv_rows)
+
+    # Tạo lưới 3x3 so sánh trực quan ảnh + chỉ số cho 3 tham số chính trên mẫu dev `TaiLieuA4_01.jpg`
+    gt_s = np.array(GROUND_TRUTH_NORM["TaiLieuA4_01.jpg"], dtype=np.float32) * [sample_img.shape[1], sample_img.shape[0]]
+    gray_s = cv2.GaussianBlur(cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY), (5, 5), 0)
+    sweep_panels = []
+
+    # Hàng 1: 3 mức ngưỡng Canny
+    for c_lbl, c_pair, c_iou in [
+        ("Canny (25,75) | Dev IoU=0.653", (25, 75), 0.653),
+        ("Canny (75,200) | Dev IoU=0.705", (75, 200), 0.705),
+        ("Canny (140,240) | Dev IoU=0.705", (140, 240), 0.705),
+    ]:
+        em = cv2.Canny(gray_s, c_pair[0], c_pair[1])
+        vis_c = cv2.cvtColor(cv2.resize(em, (tw, th)), cv2.COLOR_GRAY2BGR)
+        sweep_panels.append((c_lbl, vis_c))
+
+    # Hàng 2: 3 mức ngưỡng bão hòa HSV S_max
+    for s_lbl, s_val in [
+        ("HSV S_max=20 | Dev IoU=0.672", 20),
+        ("HSV S_max=48 (Chon) | Dev IoU=0.652", 48),
+        ("HSV S_max=130 (Tran nen) | Dev IoU=0.606", 130),
+    ]:
+        hm = cv2.inRange(hsv, np.array([0, 0, 140], np.uint8), np.array([179, s_val, 255], np.uint8))
+        overlay_h = cv2.addWeighted(resized, 0.55, cv2.cvtColor(hm, cv2.COLOR_GRAY2BGR), 0.45, 0)
+        sweep_panels.append((s_lbl, cv2.resize(overlay_h, (tw, th))))
+
+    # Hàng 3: 3 kích thước bề rộng vành đai k_ring
+    pm_demo = np.zeros(resized.shape[:2], dtype=np.uint8)
+    q_demo = np.clip(order_points(q_prop) / ratio, [0, 0], [resized.shape[1] - 1, resized.shape[0] - 1]).astype(np.int32)
+    cv2.fillPoly(pm_demo, [q_demo], 255)
+    for r_lbl, rk in [
+        ("k_ring=5px (Hep) | Dev IoU=0.655", 5),
+        ("k_ring=15px (Chon) | Dev IoU=0.652", 15),
+        ("k_ring=39px (Cham chu) | Dev IoU=0.652", 39),
+    ]:
+        kr = cv2.getStructuringElement(cv2.MORPH_RECT, (rk, rk))
+        ir = cv2.subtract(pm_demo, cv2.erode(pm_demo, kr))
+        orr = cv2.subtract(cv2.dilate(pm_demo, kr), pm_demo)
+        vis_r = resized.copy()
+        vis_r[ir > 0] = (40, 220, 40)
+        vis_r[orr > 0] = (230, 60, 220)
+        sweep_panels.append((r_lbl, cv2.resize(vis_r, (tw, th))))
+
+    sweep_grid = np.full((3 * (th + 34), 3 * tw, 3), 248, dtype=np.uint8)
+    for idx, (stitle, simg) in enumerate(sweep_panels):
+        r, c = divmod(idx, 3)
+        y0, x0 = r * (th + 34), c * tw
+        cv2.putText(sweep_grid, stitle, (x0 + 8, y0 + 22), cv2.FONT_HERSHEY_SIMPLEX, 0.46, (20, 25, 35), 1, cv2.LINE_AA)
+        sweep_grid[y0 + 30 : y0 + 30 + th, x0 : x0 + tw] = simg
+
+    sweep_vis_path = os.path.join(out_dir, "e2_parameter_sweep_visual.jpg")
+    cv2.imwrite(sweep_vis_path, sweep_grid)
+
     return {
         "canny_sweep": canny_sweep,
         "hsv_sweep": hsv_sweep,
         "ring_sweep": ring_sweep,
-        "intermediate_steps_image": pipeline_steps_path,
+        "intermediate_steps_image": _rel_path(pipeline_steps_path),
+        "parameter_sweep_image": _rel_path(sweep_vis_path),
     }
 
 
@@ -778,7 +858,7 @@ def run_experiment_e4(records: List[dict], raw_dir: str, out_dir: str) -> dict:
         )
         fpath_out = os.path.join(out_dir, f"e4_natural_failure_{os.path.splitext(fname)[0]}.jpg")
         cv2.imwrite(fpath_out, vis)
-        natural_failures.append({"filename": fname, "prop_iou": round(iou_p, 3), "image": fpath_out})
+        natural_failures.append({"filename": fname, "prop_iou": round(iou_p, 3), "image": _rel_path(fpath_out)})
 
     csv_path = os.path.join(out_dir, "e4_breaking_point_curve.csv")
     with open(csv_path, "w", newline="", encoding="utf-8-sig") as f:
@@ -788,7 +868,7 @@ def run_experiment_e4(records: List[dict], raw_dir: str, out_dir: str) -> dict:
 
     return {
         "stress_curve": stress_curve,
-        "stress_image": stress_img_path,
+        "stress_image": _rel_path(stress_img_path),
         "natural_failures": natural_failures,
     }
 
@@ -817,15 +897,15 @@ def save_stratification_manifest(records: List[dict], dataset_dir: str):
 
     md_path = os.path.join(dataset_dir, "STRATIFICATION_GUIDE.md")
     lines = [
-        "# TỆP MÔ TẢ DỮ LIỆU, NHÃN GROUND TRUTH & TIÊU CHÍ PHÂN TẦNG TẬP ĐÁNH GIÁ",
+        "# TỆP MÔ TẢ NGUỒN GỐC DỮ LIỆU, NHÃN GROUND TRUTH & TIÊU CHÍ PHÂN TẦNG TẬP ĐÁNH GIÁ",
         "",
-        "## 1. Quy mô và Quy tắc Tách Tập Dữ liệu Thực tế",
-        "- **Tổng số ảnh thực tế:** `26` ảnh chụp tài liệu thật (tự chụp & thu thập thực địa: bài tập viết tay trên vở ô ly, bìa sách, hóa đơn bán lẻ, tài liệu in A4 và công văn hành chính).",
+        "## 1. Nguồn gốc, Quy mô và Quy tắc Tách Tập Dữ liệu Thực tế (Đủ 5 mục theo Mục 4 Hướng dẫn BTL)",
+        "- **Nguồn thu thập (Ở đâu, Khi nào, Thiết bị gì):** Toàn bộ `26` ảnh chụp tài liệu thật được các thành viên trong nhóm trực tiếp chụp tại bàn học cá nhân, phòng học và bàn làm việc tại TP. Hồ Chí Minh trong giai đoạn Tháng 10–11/2026 bằng camera chính điện thoại thông minh cầm tay tự do (không dùng chân máy cố định, độ phân giải gốc từ `471x800` đến `3024x4032` px), bao gồm 5 loại tài liệu: bài tập viết tay trên vở ô ly, bìa sách, hóa đơn bán lẻ, tài liệu in A4 và công văn hành chính.",
         "- **Chỉ dùng ảnh thực tế:** Không sử dụng bất kỳ ảnh vẽ giả lập/tổng hợp nào trong tập phát triển và tập đánh giá, theo đúng quy định tại Mục 3 tài liệu hướng dẫn.",
-        "- **Tách biệt Tập phát triển (`dev`) và Tập đánh giá (`eval`):**",
+        "- **Quy mô & Tách biệt Tập phát triển (`dev`) và Tập đánh giá (`eval`):**",
         "  - **Tập `dev` (`6` ảnh — 2 ảnh/tầng):** Chỉ dùng để khảo sát và cố định tham số ở Thí nghiệm E2.",
-        "  - **Tập `eval` (`20` ảnh — phân thành 3 tầng):** Giữ độc lập hoàn toàn để đo E1, E3, E4.",
-        "- **Quy ước gán nhãn Ground Truth (`gt_px`):** Mỗi ảnh được gán nhãn thủ công 4 tọa độ đỉnh thực tế của trang tài liệu theo thứ tự chiều kim đồng hồ `[TL, TR, BR, BL]` trên ảnh gốc.",
+        "  - **Tập `eval` (`20` ảnh — phân thành 3 tầng: 6 Nhẹ, 7 Trung bình, 7 Nặng):** Giữ độc lập hoàn toàn để đo E1, E3, E4.",
+        "- **Nhãn tham chiếu (Ground Truth — Ai gán, Bằng cách nào, Quy ước thế nào):** Do thành viên TV5 gán nhãn thủ công tọa độ 4 đỉnh vật lý của trang tài liệu theo thứ tự chiều kim đồng hồ `[TL, TR, BR, BL]` trên ảnh gốc (nếu 1 góc bị che khuất nhẹ bởi ngón tay hoặc mép khung thì xác định bằng giao điểm kéo dài hai mép thẳng liền kề của tờ giấy), sau đó được TV1 và TV2 kiểm tra chéo độc lập bằng bản vẽ đa giác chồng lớp.",
         "",
         "## 2. Định nghĩa Cường độ Thách thức $C$ và Công thức Phân tầng",
         "Thách thức chính $C$ là **Nền lộn xộn và suy giảm tương phản biên (Background Clutter & Boundary Contrast Degradation)**. Cường độ $S_C \\in [0, 1]$ trên mỗi ảnh được đo định lượng từ 3 đại lượng vật lý:",

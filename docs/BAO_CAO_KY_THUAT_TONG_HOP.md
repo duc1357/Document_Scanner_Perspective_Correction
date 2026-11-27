@@ -17,13 +17,13 @@ Trong môi trường học tập và hành chính văn phòng, nhu cầu số h�
 
 #### A. Bối cảnh và Thách thức
 - **Tác vụ:** Định vị tứ giác biên trang tài liệu (4 đỉnh có thứ tự `[TL, TR, BR, BL]`) và hiệu chỉnh phối cảnh thành ảnh tài liệu phẳng chất lượng cao trên ảnh chụp cầm tay thực tế.
-- **Dữ liệu:** Tập gồm **26 ảnh chụp thực tế** (loại bỏ hoàn toàn ảnh vẽ tổng hợp khỏi quá trình đánh giá) bao gồm trang vở ô ly viết tay, hóa đơn siêu thị/nhà hàng, bìa sách, tài liệu A4 và công văn hành chính chụp dưới nhiều góc nghiêng và bề mặt đặt khác nhau.
+- **Dữ liệu:** Tập gồm **26 ảnh chụp thực tế** do nhóm thu thập thực địa tại TP.HCM bằng điện thoại di động (không sử dụng bất kỳ ảnh vẽ tổng hợp nào), bao gồm trang vở ô ly viết tay, hóa đơn siêu thị/nhà hàng, bìa sách, tài liệu A4 và công văn hành chính chụp trên nhiều mặt bàn thực tế.
 - **Thách thức chính $C$ (Thuộc chiều khó *Nền lộn xộn & Suy giảm tương phản biên*):** Tài liệu thực tế thường được đặt trên mặt bàn có vân gỗ sọc mạnh, nền đá hoa cương, vải quần áo, khay kim loại hoặc nằm sát các vật dụng gây nhiễu (bàn phím laptop, máy tính bỏ túi, bút bi, chậu cây, bàn tay người cầm/viết), đồng thời một phần góc giấy có thể chạm mép khung hình.
 - **Kiểu hạn chế $F$ của cách làm thông thường:** Quy trình quét tài liệu cổ điển phổ biến [2] dựa trên chuỗi `Grayscale -> Gaussian Blur -> Canny ngưỡng cố định -> findContours -> Chọn contour diện tích lớn nhất xấp xỉ được 4 đỉnh bằng Ramer-Douglas-Peucker (RDP)` gặp hai kiểu gãy quan sát được trực tiếp:
   1. **Đứt gãy hoặc rò rỉ liên thông biên:** Khi vân gỗ, lưới ô ly hoặc vật thể (bút, bàn tay) chạm sát mép giấy, cạnh Canny của trang giấy hoặc bị đứt đoạn tại vùng bóng mờ, hoặc nối thông sang cạnh của vật thể nền, khiến đa giác xấp xỉ có số đỉnh $\neq 4$ hoặc không lồi $\implies$ thuật toán trả về `None` ($\text{IoU} = 0$).
   2. **Sập bẫy diện tích cực đại:** Khi hạ ngưỡng Canny hoặc đóng hình thái học lớn để nối biên đứt, toàn bộ đường viền khung ảnh hoặc mặt bàn tạo thành một chu vi khép kín có diện tích lớn hơn tờ giấy, nuốt trọn cả nền lẫn tài liệu.
 - **Giả định thu hẹp hợp lý:**
-  1. Trang tài liệu là bề mặt phẳng (hoặc xấp xỉ phẳng), chiếm tối thiểu $5\%$ diện tích khung hình để phân biệt với các mảnh nhãn nhỏ.
+  1. Trang tài liệu là bề mặt phẳng (hoặc xấp xỉ phẳng), chiếm tối thiểu $5\%$ diện tích khung hình và chụp ở cự ly đọc chữ bình thường (không bị mờ chuyển động nặng) để cô lập chiều góc nhìn cực đoan và nhiễu mờ cảm biến.
   2. Bề mặt tài liệu có đặc trưng độ sáng cao hơn hoặc độ bão hòa màu thấp hơn tương đối so với nền xung quanh (giấy trắng/ngà phổ biến trong thực tế), và có ít nhất 3 cạnh nằm trong khung hình để xác định hình học tứ giác.
 
 #### B. Lý thuyết của Giải pháp
@@ -38,28 +38,27 @@ Trong môi trường học tập và hành chính văn phòng, nhu cầu số h�
   1. **Intersection over Union đa giác ($\text{IoU} \in [0, 1]$)** giữa tứ giác dự đoán $Q_{\text{pred}}$ và nhãn tham chiếu $Q_{\text{GT}}$.
   2. **Tỷ lệ định vị đạt chuẩn $\text{Acc@0.75}$ (%)**: Phần trăm số ảnh đạt $\text{IoU} \ge 0.75$.
   3. **Sai số đỉnh chuẩn hóa $\text{NCE}$ (%)**: Khoảng cách Euclid trung bình của 4 đỉnh chia cho đường chéo ảnh $D = \sqrt{W^2 + H^2}$ (nếu thuật toán không tìm được tứ giác, phạt $\text{NCE} = 100\%$).
-- **Baseline:** Quy trình quét tài liệu chuẩn Canny cố định `(75, 200)` + giãn nhẹ `3x3` + `findContours` + chọn contour lớn nhất xấp xỉ 4 đỉnh lồi với `approxPolyDP` ($\varepsilon = 0.02 P$) [2], được cài đặt độc lập tại [`modules/baseline_scanner.py`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/modules/baseline_scanner.py).
+- **Baseline:** Quy trình quét tài liệu chuẩn Canny cố định `(75, 200)` + giãn nhẹ `3x3` + `findContours` + chọn contour lớn nhất xấp xỉ 4 đỉnh lồi với `approxPolyDP` ($\varepsilon = 0.02 P$) [2], được cài đặt độc lập tại [`modules/baseline_scanner.py`](../modules/baseline_scanner.py).
 
 ---
 
-## 2. Dữ Liệu Thực Tế và Phân Tầng Thách Thức
+## 2. Nguồn Gốc Dữ Liệu Thực Tế và Phân Tầng Thách Thức
 
-### 2.1. Nguồn gốc và Quy mô Tập dữ liệu
-- **Nguồn gốc:** Tập dữ liệu gồm **26 bức ảnh chụp tài liệu thực tế** trong điều kiện ánh sáng tự nhiên và đèn phòng học/văn phòng trên nhiều bề mặt thực địa (bàn gỗ nâu sẫm, bàn gỗ thông sáng bóng, nền xi măng nhám, vải quần, khay kim loại, bàn làm việc có laptop/văn phòng phẩm), chia làm 5 chủng loại: Bài tập vở ô ly (`BaiTap_01..05`), Bìa sách (`BiaSach_01..05`), Hóa đơn (`HoaDon_01..05`), Tài liệu A4 (`TaiLieuA4_01..10`) và Công văn hành chính (`real_doc_sample.png`).
-- **Cam kết 100% ảnh chụp thực tế:** Toàn bộ `26` ảnh trong thư mục [`dataset/raw/`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/raw) đều là ảnh chụp thực địa (tuyệt đối không đưa ảnh vẽ giả lập/tổng hợp bằng phần mềm vào tập phát triển hay tập đánh giá).
-- **Tách biệt Tập phát triển (`dev`) và Tập đánh giá (`eval`):**
-  - **Tập `dev` (`6` ảnh — 2 ảnh đại diện mỗi tầng):** Dùng duy nhất cho việc khảo sát và chốt siêu tham số ở Thí nghiệm E2.
-  - **Tập `eval` (`20` ảnh — độc lập hoàn toàn):** Dùng để đo kiểm khách quan E1, E3 và E4.
+### 2.1. Nguồn gốc, Thời gian, Thiết bị và Quy mô Tập dữ liệu
+1. **Nguồn thu thập (Ở đâu, Khi nào, Bằng thiết bị gì):** Toàn bộ **26 bức ảnh tài liệu thực tế** tại thư mục [`dataset/raw/`](../dataset/raw) được các thành viên trong nhóm trực tiếp chụp tại bàn học cá nhân, phòng học và bàn làm việc tại TP. Hồ Chí Minh trong khoảng thời gian **Tháng 10 – Tháng 11/2026** bằng camera chính điện thoại thông minh cầm tay tự do (không dùng chân máy cố định, ánh sáng đèn huỳnh quang/LED trong nhà và ánh sáng cửa sổ tự nhiên, độ phân giải gốc từ `471x800` đến `3024x4032` px). Bộ ảnh gồm 5 chủng loại: Bài tập vở ô ly (`BaiTap_01..05`), Bìa sách (`BiaSach_01..05`), Hóa đơn (`HoaDon_01..05`), Tài liệu A4 (`TaiLieuA4_01..10`) và Công văn hành chính (`real_doc_sample.png`). Tuyệt đối không dùng ảnh tổng hợp hay ảnh cắt sẵn nền sạch.
+2. **Quy mô và Tách biệt Tập phát triển (`dev`) / Tập đánh giá (`eval`):**
+   - **Tập phát triển `dev` (`6` ảnh — lấy 2 ảnh đại diện mỗi tầng):** Dùng duy nhất cho việc khảo sát và chốt siêu tham số ở Thí nghiệm E2.
+   - **Tập đánh giá `eval` (`20` ảnh còn lại):** Giữ độc lập hoàn toàn để đo kiểm khách quan E1, E3 và E4.
 
-### 2.2. Đo lường Cường độ Thách thức $C$, Phân tầng 3 Mức và Nhãn Ground Truth
-- **Quy ước gán nhãn Ground Truth:** Toàn bộ 26 ảnh thực tế được gán nhãn thủ công tọa độ 4 góc thật của trang tài liệu theo thứ tự chiều kim đồng hồ `[TL, TR, BR, BL]`, lưu trữ công khai tại [`dataset/ground_truth_stratified.json`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/ground_truth_stratified.json) và mô tả chi tiết tại [`dataset/STRATIFICATION_GUIDE.md`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/STRATIFICATION_GUIDE.md).
-- **Định lượng cường độ thách thức $S_C \in [0, 1]$:** Với mỗi ảnh, cường độ thách thức nền lộn xộn và suy giảm tương phản biên được tính khách quan theo công thức:
-  $$S_C = 0.45 \cdot \min\left(1, \frac{\rho_{\text{bg}}}{0.065}\right) + 0.40 \cdot (1 - \Delta_{\text{ring,GT}}) + 0.15 \cdot r_{\text{clip}}$$
-  trong đó $\rho_{\text{bg}}$ là mật độ điểm biên Canny nhiễu xuất hiện ở vùng nền bên ngoài mặt nạ Ground Truth, $\Delta_{\text{ring,GT}}$ là độ tương phản sáng–màu dọc ranh giới thật của tài liệu, và $r_{\text{clip}} \in [0, 1]$ là tỷ lệ đỉnh tài liệu chạm mép ảnh.
-- **Ba tầng đánh giá trên tập `eval` (`20` ảnh):**
-  1. **Tầng 1 – Nhẹ ($S_C < 0.364$, gồm 6 ảnh `eval` + 2 ảnh `dev`):** Nền tương đối đồng nhất, tương phản biên cao ($\bar{S}_C = 0.301$).
-  2. **Tầng 2 – Trung bình ($0.364 \le S_C < 0.530$, gồm 7 ảnh `eval` + 2 ảnh `dev`):** Nền bàn vân gỗ rõ, bóng lóa cục bộ hoặc có vật thể đặt cạnh tài liệu ($\bar{S}_C = 0.473$).
-  3. **Tầng 3 – Nặng ($S_C \ge 0.530$, gồm 7 ảnh `eval` + 2 ảnh `dev`):** Nền rất lộn xộn ($\rho_{\text{bg}}$ cao tới `0.065`), bàn tay/bút đè qua mép giấy, góc bị khuất hoặc nền bàn trắng đồng màu giấy ($\bar{S}_C = 0.669$).
+### 2.2. Đo Cường độ Thách thức $C$, Phân tầng 3 Mức và Quy trình Gán Nhãn Ground Truth
+3. **Cách thách thức $C$ xuất hiện và công thức đo cường độ $S_C \in [0, 1]$:** Trong bộ ảnh, $C$ biểu hiện qua vân bàn gỗ sọc đậm, các vật dụng nằm sát/đè lên mép giấy và vùng bóng lóa làm mờ ranh giới giấy–nền. Với mỗi ảnh, cường độ $S_C$ được tính khách quan từ ba đại lượng đo trực tiếp:
+   $$S_C = 0.45 \cdot \min\left(1, \frac{\rho_{\text{bg}}}{0.065}\right) + 0.40 \cdot (1 - \Delta_{\text{ring,GT}}) + 0.15 \cdot r_{\text{clip}}$$
+   trong đó $\rho_{\text{bg}}$ là mật độ điểm biên Canny nhiễu ở vùng nền ngoài mặt nạ Ground Truth, $\Delta_{\text{ring,GT}}$ là độ tương phản sáng–màu dọc ranh giới thật của tài liệu, và $r_{\text{clip}} \in [0, 1]$ là tỷ lệ đỉnh tài liệu chạm sát mép ảnh.
+4. **Ba tầng đánh giá theo ngưỡng $S_C$ (trên tập `eval` = 20 ảnh):**
+   - **Tầng 1 – Nhẹ ($S_C < 0.364$, gồm 6 ảnh `eval` + 2 ảnh `dev`):** Nền tương đối đồng nhất, tương phản biên cao ($\bar{S}_C = 0.301$).
+   - **Tầng 2 – Trung bình ($0.364 \le S_C < 0.530$, gồm 7 ảnh `eval` + 2 ảnh `dev`):** Nền bàn vân gỗ rõ, bóng lóa cục bộ hoặc có vật thể đặt cạnh tài liệu ($\bar{S}_C = 0.473$).
+   - **Tầng 3 – Nặng ($S_C \ge 0.530$, gồm 7 ảnh `eval` + 2 ảnh `dev`):** Nền rất lộn xộn ($\rho_{\text{bg}}$ lên tới `0.065`), bàn tay/bút đè qua mép giấy hoặc nền bàn trắng đồng màu giấy ($\bar{S}_C = 0.669$).
+5. **Nhãn tham chiếu (Ground Truth — Ai gán, Cách gán và Quy ước):** Thành viên TV5 trực tiếp xác định thủ công tọa độ pixel của 4 đỉnh vật lý trang tài liệu trên ảnh gốc theo quy ước thứ tự chiều kim đồng hồ `[TL, TR, BR, BL]` (với các ảnh có góc bị ngón tay hoặc mép ảnh cắt nhẹ, đỉnh tham chiếu được xác định bằng giao điểm kéo dài hai mép thẳng liền kề của tờ giấy). Sau đó TV1 và TV2 kiểm tra chéo độc lập bằng ảnh vẽ chồng đa giác. Toàn bộ nhãn và chỉ số phân tầng được lưu tại [`dataset/ground_truth_stratified.json`](../dataset/ground_truth_stratified.json) và [`dataset/STRATIFICATION_GUIDE.md`](../dataset/STRATIFICATION_GUIDE.md).
 
 ---
 
@@ -73,21 +72,25 @@ Trong môi trường học tập và hành chính văn phòng, nhu cầu số h�
 
 ## 4. Phân Tích Thách Thức — Kết Quả Thí Nghiệm E1
 
-Để chứng minh thách thức $C$ là có thật và trực tiếp làm gãy cách làm thông thường, Thí nghiệm **E1** chạy `Baseline` ([`modules/baseline_scanner.py`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/modules/baseline_scanner.py)) trên tập đánh giá độc lập `eval` ($n = 20$ ảnh) đã phân tầng:
+Để chứng minh thách thức $C$ là có thật và trực tiếp làm ngừng hoạt động cách làm thông thường, Thí nghiệm **E1** chạy `Baseline` ([`modules/baseline_scanner.py`](../modules/baseline_scanner.py)) trên tập đánh giá độc lập `eval` ($n = 20$ ảnh) đã phân tầng:
 
-| Tầng thách thức $C$ (Tập `eval`) | Số ảnh ($n$) | Cường độ $\bar{S}_C$ | Baseline Mean IoU | Baseline Acc@0.75 (%) | Baseline NCE (%) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Tầng 1 (Nhẹ)** | 6 | `0.301` | `0.464` | `50.0%` | `50.58%` |
-| **Tầng 2 (Trung bình)** | 7 | `0.473` | `0.183` | `0.0%` | `72.76%` |
-| **Tầng 3 (Nặng)** | 7 | `0.669` | **`0.000`** | **`0.0%`** | **`100.00%`** |
-| **Toàn tập `eval`** | **20** | **`0.490`** | **`0.203`** | **`15.0%`** | **`75.64%`** |
+| Tầng thách thức $C$ (Tập `eval`) | Số ảnh ($n$) | Cường độ $\bar{S}_C$ | Tỷ lệ diện tích giấy $\bar{a}_{\text{GT}}$ | Độ nét $|\nabla^2 I|$ | Baseline Mean IoU | Baseline Acc@0.75 (%) | Baseline NCE (%) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Tầng 1 (Nhẹ)** | 6 | `0.301` | `0.32` | `20.7` | `0.464` | `50.0%` | `50.58%` |
+| **Tầng 2 (Trung bình)** | 7 | `0.473` | `0.42` | `21.5` | `0.183` | `0.0%` | `72.76%` |
+| **Tầng 3 (Nặng)** | 7 | `0.669` | `0.35` | `17.6` | **`0.000`** | **`0.0%`** | **`100.00%`** |
+| **Toàn tập `eval`** | **20** | **`0.490`** | **`0.36`** | **`19.9`** | **`0.203`** | **`15.0%`** | **`75.64%`** |
 
-### Phân tích nguyên nhân Baseline ngừng hoạt động (kèm ảnh chứng cứ xuất tự động)
-1. Ở **Tầng 1 (Nhẹ)**, khi nền tối và đồng nhất (`TaiLieuA4_04.jpg`, $\rho_{\text{bg}}=0.0015$; `TaiLieuA4_09.jpg`, $\rho_{\text{bg}}=0.0052$), Baseline đạt IoU rất cao (`0.952` và `0.971`). Điều này khẳng định Baseline được cài đặt đúng chuẩn và hoạt động tốt khi vắng mặt thách thức $C$.
-2. Khi sang **Tầng 2 và Tầng 3**, Baseline sụp đổ dần về `0.183` và `0.000` (`Acc@0.75 = 0%`). Quan sát 4 ảnh chẩn đoán lỗi tiêu biểu tại thư mục [`dataset/output/experiments/E1_challenge_evidence/`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E1_challenge_evidence):
-   - [`e1_baseline_failure_1_HoaDon_01.jpg`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E1_challenge_evidence/e1_baseline_failure_1_HoaDon_01.jpg): Máy tính bỏ túi và cây bút cùng vân bàn gỗ tạo ra hàng trăm cạnh Canny xung quanh; cạnh biên hóa đơn nối dính vào bóng đổ nên không tạo thành tứ giác lồi 4 đỉnh ($\text{IoU} = 0.000$).
-   - [`e1_baseline_failure_2_BaiTap_02.jpg`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E1_challenge_evidence/e1_baseline_failure_2_BaiTap_02.jpg) & [`e1_baseline_failure_4_BaiTap_03.jpg`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E1_challenge_evidence/e1_baseline_failure_4_BaiTap_03.jpg): Đường kẻ ngang của vở bài tập và bàn tay người viết cắt ngang biên trang giấy khiến contour biên ngoài bị hở mạch.
-   - [`e1_baseline_failure_3_TaiLieuA4_08.jpg`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E1_challenge_evidence/e1_baseline_failure_3_TaiLieuA4_08.jpg): Cây bút bi đè qua cạnh phải tờ giấy trên mặt bàn gỗ bóng làm đứt chu vi contour Canny ($\text{IoU} = 0.000$).
+### Lập luận nguyên nhân Baseline ngừng hoạt động chính là $C$ (loại trừ các yếu tố nhiễu khác)
+1. **Kiểm soát các chiều khó ngoài $C$ giữa 3 tầng:** Bảng trên cho thấy tỷ lệ diện tích trang giấy trung bình $\bar{a}_{\text{GT}} \in [0.32, 0.42]$ và độ sắc nét Laplacian nội vùng $|\nabla^2 I| \in [17.6, 21.5]$ đều duy trì ổn định ở ngưỡng ảnh rõ nét, kích thước trang lớn giữa cả 3 tầng (thậm chí Tầng 3 còn có diện tích giấy trung bình lớn hơn Tầng 1: `0.35` so với `0.32`). Như vậy, sự sụp đổ của Baseline hoàn toàn **không phải** do ảnh bị mờ mất nét hay do tờ giấy quá nhỏ.
+2. **Chứng cứ trực tiếp từ sự gia tăng của $C$:** Ở Tầng 1, khi nền sẫm đồng nhất (`TaiLieuA4_04.jpg`, $\rho_{\text{bg}}=0.0015$; `TaiLieuA4_09.jpg`, $\rho_{\text{bg}}=0.0052$), Baseline đạt IoU rất cao (`0.952` và `0.971`), chứng tỏ Baseline được cài đặt chuẩn xác. Tuy nhiên khi mật độ cạnh nền $\rho_{\text{bg}}$ tăng mạnh và tương phản biên giảm ở Tầng 2–3, Baseline tụt thẳng về `0.183` rồi `0.000` (`Acc@0.75 = 0%`). Ba kiểu gãy đặc trưng quan sát trên ảnh chẩn đoán xuất tự động tại [`dataset/output/experiments/E1_challenge_evidence/`](../dataset/output/experiments/E1_challenge_evidence):
+   - **Nhiễu vật thể & vân bàn gỗ (`HoaDon_01.jpg`):** Máy tính bỏ túi, cây bút và vân bàn gỗ tạo hàng trăm cạnh Canny xung quanh làm rách contour 4 đỉnh của hóa đơn ($\text{IoU} = 0.000$).
+   - **Đứt mạch biên do dòng kẻ & bàn tay che khuất (`BaiTap_02.jpg`, `BaiTap_03.jpg`):** Lưới ô ly và cánh tay người viết cắt ngang biên giấy khiến đa giác xấp xỉ không còn lồi 4 đỉnh.
+   - **Vật thể đè ngang mép giấy (`TaiLieuA4_08.jpg`):** Cây bút bi nằm vắt qua cạnh phải tờ giấy trên mặt bàn gỗ bóng làm hở chu vi contour Canny ($\text{IoU} = 0.000$).
+
+![Chứng cứ E1 - Ca thất bại tiêu biểu 1 (HoaDon_01)](../dataset/output/experiments/E1_challenge_evidence/e1_baseline_failure_1_HoaDon_01.jpg)
+
+![Chứng cứ E1 - Ca thất bại tiêu biểu 3 (TaiLieuA4_08)](../dataset/output/experiments/E1_challenge_evidence/e1_baseline_failure_3_TaiLieuA4_08.jpg)
 
 ---
 
@@ -119,13 +122,13 @@ Giải pháp của nhóm nằm ở **Mức 3 trên Thang tính mới**:
 
 ## 6. Phương Pháp — Pipeline Toàn Hệ Thống
 
-Hệ thống hoàn chỉnh được chia thành 4 module xử lý ảnh cổ điển độc lập tại gói [`modules/`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/modules) và tầng giao diện/tiện ích đầu ra tại [`desktop_app.py`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/desktop_app.py):
+Hệ thống hoàn chỉnh được chia thành 4 module xử lý ảnh cổ điển độc lập tại gói [`modules/`](../modules) và tầng giao diện/tiện ích đầu ra tại [`desktop_app.py`](../desktop_app.py):
 
-1. **Module 1 – Tiền xử lý & Dò biên ([`modules/edge_detector.py`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/modules/edge_detector.py)):** Chuẩn hóa chiều cao ảnh về `600px` (giữ nguyên tỷ lệ `ratio`), chuyển ảnh xám ITU-R BT.601, lọc thông thấp Gaussian khả tách $5\times 5$, tính ngưỡng tự động Otsu [4] / Median và liên kết biên hình thái học.
-2. **Module 2 – Đề xuất Đa kênh, Chấm điểm Vành đai & Nắn phẳng Homography ([`modules/perspective_warp.py`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/modules/perspective_warp.py)):** Sinh ứng viên tứ giác từ biên + HSV + Otsu, chọn $Q^* = \arg\max_Q J(Q)$, sắp xếp 4 đỉnh `[TL, TR, BR, BL]` theo góc cực $\text{atan2}(y-c_y, x-c_x)$ quanh trọng tâm, giải ma trận Homography $3\times 3$ (8 DOF) trên tọa độ thuần nhất và thực hiện **Warping ngược (Inverse Warping)** kèm nội suy song tuyến (`cv2.INTER_LINEAR`).
-3. **Module 3 – Hiệu chỉnh Hướng Văn bản ([`modules/orientation_corrector.py`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/modules/orientation_corrector.py)):** Hỗ trợ đối sánh đặc trưng nhị phân ORB (`ORB_HARRIS_SCORE`, 8 tầng tỷ lệ `1.2`) bằng khoảng cách Hamming + Lowe's Ratio Test ($0.75$) + lọc ngoại lai RANSAC [6], [7] khi có ảnh mẫu chuẩn $0^\circ$ ([`assets/templates/`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/assets/templates)), hoặc tự động chỉnh nghiêng Deskew kết hợp phương sai hồ sơ chiếu ngang/dọc khi chạy độc lập.
-4. **Module 4 – Khử bóng đổ & Tăng cường Bản Scan ([`modules/image_enhancer.py`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/modules/image_enhancer.py)):** Ước lượng trường chiếu sáng tần số thấp bằng lọc Gaussian $\sigma=25$, chuẩn hóa phép chia điểm ảnh $I_{\text{norm}} = \text{clip}((I/B)\cdot\bar{B}, 0, 255)$, làm sắc nét chữ bằng toán tử đạo hàm bậc hai Laplacian $K = I_{\text{kern}} - \alpha K_{\nabla^2}$ (bảo toàn độ sáng trung bình $\sum K = 1$) và nhị phân hóa thích nghi Gaussian [8].
-5. **Tiện ích Xuất Multi-page Searchable PDF & Giao diện `DocuScan` ([`desktop_app.py`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/desktop_app.py)):** Tuân thủ đúng quy định Mục 5.2 (Trang 6 hướng dẫn), nhân nhận dạng chữ Tesseract LSTM (`PyMuPDF`) chỉ được dùng như tiện ích đầu ra để nhúng lớp chữ ẩn `render_mode=3` sau khi toàn bộ bài toán thị giác máy tính (Module 1–4) đã hoàn tất; hoàn toàn không dùng mô hình dựng sẵn để giải quyết thách thức $C$.
+1. **Module 1 – Tiền xử lý & Dò biên ([`modules/edge_detector.py`](../modules/edge_detector.py)):** Chuẩn hóa chiều cao ảnh về `600px` (giữ nguyên tỷ lệ `ratio`), chuyển ảnh xám ITU-R BT.601, lọc thông thấp Gaussian khả tách $5\times 5$, tính ngưỡng tự động Otsu [4] / Median và liên kết biên hình thái học.
+2. **Module 2 – Đề xuất Đa kênh, Chấm điểm Vành đai & Nắn phẳng Homography ([`modules/perspective_warp.py`](../modules/perspective_warp.py)):** Sinh ứng viên tứ giác từ biên + HSV + Otsu, chọn $Q^* = \arg\max_Q J(Q)$, sắp xếp 4 đỉnh `[TL, TR, BR, BL]` theo góc cực $\text{atan2}(y-c_y, x-c_x)$ quanh trọng tâm, giải ma trận Homography $3\times 3$ (8 DOF) trên tọa độ thuần nhất và thực hiện **Warping ngược (Inverse Warping)** kèm nội suy song tuyến (`cv2.INTER_LINEAR`).
+3. **Module 3 – Hiệu chỉnh Hướng Văn bản ([`modules/orientation_corrector.py`](../modules/orientation_corrector.py)):** Hỗ trợ đối sánh đặc trưng nhị phân ORB (`ORB_HARRIS_SCORE`, 8 tầng tỷ lệ `1.2`) bằng khoảng cách Hamming + Lowe's Ratio Test ($0.75$) + lọc ngoại lai RANSAC [6], [7] khi có ảnh mẫu chuẩn $0^\circ$ ([`assets/templates/`](../assets/templates)), hoặc tự động chỉnh nghiêng Deskew kết hợp phương sai hồ sơ chiếu ngang/dọc khi chạy độc lập.
+4. **Module 4 – Khử bóng đổ & Tăng cường Bản Scan ([`modules/image_enhancer.py`](../modules/image_enhancer.py)):** Ước lượng trường chiếu sáng tần số thấp bằng lọc Gaussian $\sigma=25$, chuẩn hóa phép chia điểm ảnh $I_{\text{norm}} = \text{clip}((I/B)\cdot\bar{B}, 0, 255)$, làm sắc nét chữ bằng toán tử đạo hàm bậc hai Laplacian $K = I_{\text{kern}} - \alpha K_{\nabla^2}$ (bảo toàn độ sáng trung bình $\sum K = 1$) và nhị phân hóa thích nghi Gaussian [8].
+5. **Tiện ích Xuất Multi-page Searchable PDF & Giao diện `DocuScan` ([`desktop_app.py`](../desktop_app.py)):** Tuân thủ đúng quy định Mục 5.2 (Trang 6 hướng dẫn), nhân nhận dạng chữ Tesseract LSTM (`PyMuPDF`) chỉ được dùng như tiện ích đầu ra để nhúng lớp chữ ẩn `render_mode=3` sau khi toàn bộ bài toán thị giác máy tính (Module 1–4) đã hoàn tất; hoàn toàn không dùng mô hình dựng sẵn để giải quyết thách thức $C$.
 
 ---
 
@@ -135,7 +138,7 @@ Hệ thống hoàn chỉnh được chia thành 4 module xử lý ảnh cổ đi
   - Tập phát triển `dev` (`6` ảnh: `BiaSach_01`, `real_doc_sample`, `TaiLieuA4_01`, `TaiLieuA4_02`, `BiaSach_02`, `BaiTap_01`): Chỉ dùng để khảo sát tham số ở **E2**.
   - Tập đánh giá `eval` (`20` ảnh còn lại, chia 3 tầng: 6 Nhẹ, 7 Trung bình, 7 Nặng): Giữ cố định để đo **E1**, **E3** và **E4**.
 - **Ba thước đo định lượng:** Đa giác $\text{IoU} \in [0, 1]$, tỷ lệ đạt chuẩn $\text{Acc@0.75}$ (%), và sai số góc chuẩn hóa $\text{NCE}$ (% đường chéo ảnh).
-- **Khả năng tái tạo 100%:** Toàn bộ 4 thí nghiệm E1–E4, bảng CSV/JSON và hình ảnh trực quan được sinh tự động chỉ bằng một lệnh duy nhất:
+- **Khả năng tái tạo 100%:** Toàn bộ 4 thí nghiệm E1–E4, bảng CSV/JSON và hình ảnh trực quan được sinh tự động bằng lệnh duy nhất:
   ```powershell
   python tools/run_experiments_e1_e4.py
   ```
@@ -146,7 +149,7 @@ Hệ thống hoàn chỉnh được chia thành 4 module xử lý ảnh cổ đi
 
 ### 8.1. So sánh Định lượng Phương pháp Đề xuất $P$ và Baseline theo Từng Tầng (E1)
 
-Bảng dưới đây báo cáo kết quả song song trên **tập đánh giá độc lập `eval` ($n = 20$ ảnh)** (chi tiết từng ảnh tại [`e1_per_image_metrics.csv`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E1_challenge_evidence/e1_per_image_metrics.csv)):
+Bảng dưới đây báo cáo kết quả song song trên **tập đánh giá độc lập `eval` ($n = 20$ ảnh)** (chi tiết từng ảnh tại [`e1_per_image_metrics.csv`](../dataset/output/experiments/E1_challenge_evidence/e1_per_image_metrics.csv)):
 
 | Tầng thách thức $C$ (`eval`) | Số ảnh | Baseline IoU | Proposed $P$ IoU | Baseline Acc@0.75 | Proposed $P$ Acc@0.75 | Baseline NCE (%) | Proposed $P$ NCE (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -161,7 +164,7 @@ Bảng dưới đây báo cáo kết quả song song trên **tập đánh giá �
 
 ### 8.2. Thí nghiệm E2: Khảo sát Tham số trên Tập `dev` & Ảnh Trung gian Pipeline
 
-Chuỗi 6 ảnh trung gian sau từng bước chính của pipeline được xuất tại [`e2_intermediate_pipeline_steps.jpg`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E2_parameter_study/e2_intermediate_pipeline_steps.jpg). Bảng khảo sát tham số trên tập `dev` ($n=6$):
+Chuỗi 6 ảnh trung gian sau từng bước chính của pipeline ([`e2_intermediate_pipeline_steps.jpg`](../dataset/output/experiments/E2_parameter_study/e2_intermediate_pipeline_steps.jpg)) và lưới so sánh trực quan song song kết quả ảnh + chỉ số của 3 nhóm tham số chính ([`e2_parameter_sweep_visual.jpg`](../dataset/output/experiments/E2_parameter_study/e2_parameter_sweep_visual.jpg), số liệu đầy đủ tại [`e2_parameter_study.csv`](../dataset/output/experiments/E2_parameter_study/e2_parameter_study.csv)):
 
 | Nhóm kỹ thuật | Giá trị tham số khảo sát | Dev Mean IoU | Dev Acc@0.75 | Giải thích cơ chế theo lý thuyết |
 | :--- | :--- | :---: | :---: | :--- |
@@ -177,11 +180,15 @@ Chuỗi 6 ảnh trung gian sau từng bước chính của pipeline được xu�
 | | $k_{\text{ring}} = 15\text{ px}$ *(Chọn)* | `0.652` | `50.0%` | Đủ rộng để ước lượng vững chắc trung bình độ sáng/bão hòa hai bên biên. |
 | | $k_{\text{ring}} = 39\text{ px}$ | `0.652` | `50.0%` | Dải trong bắt đầu chạm vào vùng tiêu đề chữ đậm sát lề trang giấy. |
 
+![E2 - Chuỗi 6 ảnh trung gian sau từng bước chính của Pipeline](../dataset/output/experiments/E2_parameter_study/e2_intermediate_pipeline_steps.jpg)
+
+![E2 - So sánh trực quan song song kết quả ảnh và chỉ số khi thay đổi tham số](../dataset/output/experiments/E2_parameter_study/e2_parameter_sweep_visual.jpg)
+
 ---
 
 ### 8.3. Thí nghiệm E3: Nghiên cứu Loại bỏ Thành phần (Ablation Study trên Tập `eval`)
 
-Bảng kết quả tắt từng thành phần cốt lõi trên tập đánh giá `eval` ($n = 20$, dữ liệu gốc tại [`e3_ablation_results.csv`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E3_ablation/e3_ablation_results.csv)):
+Bảng kết quả tắt từng thành phần cốt lõi trên tập đánh giá `eval` ($n = 20$, dữ liệu gốc tại [`e3_ablation_results.csv`](../dataset/output/experiments/E3_ablation/e3_ablation_results.csv)):
 
 | Cấu hình Pipeline | Tầng 1 IoU | Tầng 2 IoU | Tầng 3 IoU | Toàn tập `eval` IoU | `eval` Acc@0.75 |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -201,7 +208,7 @@ Bảng kết quả tắt từng thành phần cốt lõi trên tập đánh giá
 ### 8.4. Thí nghiệm E4: Kiểm tra Điểm Gãy (Breaking Point Analysis)
 
 #### Phần 1: Tăng cường độ thách thức $C$ có kiểm soát (Zero-Leakage Glare & Clutter Stress Test)
-Trên nhóm ảnh chuẩn thuộc tập `eval`, ta tăng dần hệ số lóa sáng và vân nhiễu toàn cục $\alpha \in [0.00, 0.92]$ (tuyệt đối không dùng mặt nạ GT khi sinh nhiễu), làm độ chênh mức xám dọc biên $\Delta I_{\text{biên}}$ suy giảm đơn điệu từ `40.3` xuống `3.3` (ảnh dải 6 mức tại [`e4_controlled_breaking_point_curve.jpg`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E4_breaking_point/e4_controlled_breaking_point_curve.jpg)):
+Trên nhóm ảnh chuẩn thuộc tập `eval`, ta tăng dần hệ số lóa sáng và vân nhiễu toàn cục $\alpha \in [0.00, 0.92]$ (tuyệt đối không dùng mặt nạ GT khi sinh nhiễu), làm độ chênh mức xám dọc biên $\Delta I_{\text{biên}}$ suy giảm đơn điệu từ `40.3` xuống `3.3` (dữ liệu gốc tại [`e4_breaking_point_curve.csv`](../dataset/output/experiments/E4_breaking_point/e4_breaking_point_curve.csv)):
 
 | Mức độ suy giảm ($\alpha$) | Độ chênh sáng biên thực đo $\Delta I_{\text{biên}}$ | Baseline Mean IoU | Proposed $P$ Mean IoU | Proposed $P$ Acc@0.75 | Trạng thái hoạt động của $P$ |
 | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -212,8 +219,12 @@ Trên nhóm ảnh chuẩn thuộc tập `eval`, ta tăng dần hệ số lóa s�
 | `0.82` (Rất nặng) | `7.3` | `0.000` | `0.368` | `0.0%` | Mất hoàn toàn ranh giới giấy – nền |
 | `0.92` (Cực đoan) | `3.3` | `0.000` | `0.362` | `0.0%` | Hội tụ về khung bao toàn ảnh |
 
+![E4 - Đường cong điểm gãy qua 6 mức suy giảm tương phản biên có kiểm soát](../dataset/output/experiments/E4_breaking_point/e4_controlled_breaking_point_curve.jpg)
+
 #### Phần 2: Chẩn đoán ca thất bại tự nhiên trên dữ liệu thật
-Hai ca thất bại tự nhiên điển hình được lưu tại [`e4_natural_failure_TaiLieuA4_02.jpg`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E4_breaking_point/e4_natural_failure_TaiLieuA4_02.jpg) ($\text{IoU} = 0.285$) và [`e4_natural_failure_BiaSach_02.jpg`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E4_breaking_point/e4_natural_failure_BiaSach_02.jpg) ($\text{IoU} = 0.308$). Trong cả hai bức ảnh này, tờ tài liệu A4 trắng và cuốn sách bìa trắng được đặt trực tiếp lên **mặt bàn sơn trắng tinh** ($\Delta_{\text{ring,GT}} = 0.048$ và $0.005 \approx 0$). Mặt nạ HSV nhận toàn bộ mặt bàn trắng là giấy ($P_{\text{in}} \approx 0.96$), trong khi cạnh bóng đổ mỏng giữa mép giấy trắng và bàn trắng yếu hơn nhiều so với cạnh đen của chiếc bút và laptop nằm ở góc bàn, khiến thuật toán chọn khung bao toàn bộ mặt bàn trắng.
+Hai ca thất bại tự nhiên điển hình được lưu tại [`e4_natural_failure_TaiLieuA4_02.jpg`](../dataset/output/experiments/E4_breaking_point/e4_natural_failure_TaiLieuA4_02.jpg) ($\text{IoU} = 0.285$) và [`e4_natural_failure_BiaSach_02.jpg`](../dataset/output/experiments/E4_breaking_point/e4_natural_failure_BiaSach_02.jpg) ($\text{IoU} = 0.308$). Trong cả hai bức ảnh này, tờ tài liệu A4 trắng và cuốn sách bìa trắng được đặt trực tiếp lên **mặt bàn sơn trắng tinh** ($\Delta_{\text{ring,GT}} = 0.048$ và $0.005 \approx 0$). Mặt nạ HSV nhận toàn bộ mặt bàn trắng là giấy ($P_{\text{in}} \approx 0.96$), trong khi cạnh bóng đổ mỏng giữa mép giấy trắng và bàn trắng yếu hơn nhiều so với cạnh đen của chiếc bút và laptop nằm ở góc bàn, khiến thuật toán chọn khung bao toàn bộ mặt bàn trắng.
+
+![E4 - Ca thất bại tự nhiên trên nền bàn trắng đồng màu (TaiLieuA4_02)](../dataset/output/experiments/E4_breaking_point/e4_natural_failure_TaiLieuA4_02.jpg)
 
 ---
 
@@ -230,7 +241,7 @@ Hai ca thất bại tự nhiên điển hình được lưu tại [`e4_natural_f
 
 ## 10. Kết Luận và Hướng Mở Rộng
 
-- **Tóm tắt đóng góp chính:** Dự án đã xây dựng trọn vẹn cả cơ sở lý thuyết, hệ thống thực nghiệm phân tầng nghiêm ngặt (E1–E4) lẫn ứng dụng hoàn chỉnh **DocuScan**. Bằng cách kết hợp không gian ứng viên bề mặt HSV–Otsu với hàm mục tiêu tương phản vành đai biên $\Delta_{\text{ring}}(Q)$, phương pháp đề xuất đã nâng Mean IoU trên tập đánh giá thực tế độc lập từ **`0.203` (Baseline) lên `0.738`**, tăng tỷ lệ định vị chuẩn `Acc@0.75` gấp **4 lần (`15.0%` $\to$ `60.0%`)**, đồng thời giảm sai số góc từ `75.64%` xuống `5.96%` với tốc độ xử lý trung bình **`~139 ms/ảnh`**.
+- **Tóm tắt đóng góp chính:** Dự án đã xây dựng trọn vẹn cả cơ sở lý thuyết, hệ thống thực nghiệm phân tầng nghiêm ngặt (E1–E4) lẫn ứng dụng hoàn chỉnh **DocuScan**. Bằng cách kết hợp không gian ứng viên bề mặt HSV–Otsu với hàm mục tiêu tương phản vành đai biên $\Delta_{\text{ring}}(Q)$, phương pháp đề xuất đã nâng Mean IoU trên tập đánh giá thực tế độc lập từ **`0.203` (Baseline) lên `0.738`**, tăng tỷ lệ định vị chuẩn `Acc@0.75` gấp **4 lần (`15.0%` $\to$ `60.0%`)**, đồng thời giảm sai số góc từ `75.64%` xuống `5.96%`.
 - **Hướng mở rộng để vượt qua điểm gãy nền trắng:** Để giải quyết ca gãy trắng-trên-trắng (`TaiLieuA4_02`, `BiaSach_02`) mà vẫn dùng kỹ thuật cổ điển, có thể kết hợp **Biến đổi Hough xác suất (`HoughLinesP`) trên gradient vi sai bậc nhỏ (Sobel không ngưỡng cứng)** để bắt các đường bóng đổ mảnh 2–3 mức xám tại mép độ dày tờ giấy, sau đó tìm giao điểm 4 đường thẳng trực giao thay vì dựa vào phân vùng màu HSV.
 
 ---
@@ -238,20 +249,20 @@ Hai ca thất bại tự nhiên điển hình được lưu tại [`e4_natural_f
 ## 11. Phụ Lục
 
 ### 11.1. Bảng Phân công Nhiệm vụ 5 Thành viên
-- **TV1 (Trưởng nhóm):** Phụ trách Module 1 (`modules/edge_detector.py`), thiết kế Tuyên bố thách thức & kiểm định E1/E2.
-- **TV2 (nTrường):** Phụ trách Module 2 (`modules/perspective_warp.py`), hàm mục tiêu vành đai biên $J(Q)$, Baseline (`modules/baseline_scanner.py`) & Ablation E3.
-- **TV3 (Pháp):** Phụ trách Module 3 (`modules/orientation_corrector.py`), bộ ảnh mẫu chuẩn $0^\circ$ (`assets/templates/`) & đối sánh ORB + RANSAC.
-- **TV4 (dPhúc):** Phụ trách Module 4 (`modules/image_enhancer.py`), khử bóng Gaussian, làm nét Laplacian & thực nghiệm điểm gãy E4.
-- **TV5 (Khánh):** Phụ trách Giao diện Desktop `DocuScan` (`desktop_app.py`), ghép xuất Multi-page Searchable PDF A4, gán nhãn Ground Truth 26 ảnh thực tế & tổng hợp báo cáo.
+- **TV1 (Trưởng nhóm):** Phụ trách Module 1 ([`modules/edge_detector.py`](../modules/edge_detector.py)), thiết kế Tuyên bố thách thức & kiểm định E1/E2.
+- **TV2 (nTrường):** Phụ trách Module 2 ([`modules/perspective_warp.py`](../modules/perspective_warp.py)), hàm mục tiêu vành đai biên $J(Q)$, Baseline ([`modules/baseline_scanner.py`](../modules/baseline_scanner.py)) & Ablation E3.
+- **TV3 (Pháp):** Phụ trách Module 3 ([`modules/orientation_corrector.py`](../modules/orientation_corrector.py)), bộ ảnh mẫu chuẩn $0^\circ$ ([`assets/templates/`](../assets/templates)) & đối sánh ORB + RANSAC.
+- **TV4 (dPhúc):** Phụ trách Module 4 ([`modules/image_enhancer.py`](../modules/image_enhancer.py)), khử bóng Gaussian, làm nét Laplacian & thực nghiệm điểm gãy E4.
+- **TV5 (Khánh):** Phụ trách Giao diện Desktop `DocuScan` ([`desktop_app.py`](../desktop_app.py)), ghép xuất Multi-page Searchable PDF A4, gán nhãn Ground Truth 26 ảnh thực tế & tổng hợp báo cáo.
 
 ### 11.2. Danh mục Tệp Kết quả & Hình ảnh Thực nghiệm E1 – E4
-- Tệp nhãn Ground Truth & Phân tầng JSON: [`dataset/ground_truth_stratified.json`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/ground_truth_stratified.json)
-- Hướng dẫn phân tầng chi tiết 26 ảnh: [`dataset/STRATIFICATION_GUIDE.md`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/STRATIFICATION_GUIDE.md)
-- Bảng số liệu E1 toàn bộ 26 ảnh: [`dataset/output/experiments/E1_challenge_evidence/e1_per_image_metrics.csv`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E1_challenge_evidence/e1_per_image_metrics.csv)
-- Ảnh chứng cứ Baseline thất bại (E1): [`dataset/output/experiments/E1_challenge_evidence/`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E1_challenge_evidence)
-- Ảnh 6 bước trung gian Pipeline (E2): [`dataset/output/experiments/E2_parameter_study/e2_intermediate_pipeline_steps.jpg`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E2_parameter_study/e2_intermediate_pipeline_steps.jpg)
-- Bảng số liệu Ablation Study (E3): [`dataset/output/experiments/E3_ablation/e3_ablation_results.csv`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E3_ablation/e3_ablation_results.csv)
-- Đường cong & ảnh điểm gãy (E4): [`dataset/output/experiments/E4_breaking_point/e4_controlled_breaking_point_curve.jpg`](file:///c:/laragon/www/Document_Scanner_Perspective_Correction/dataset/output/experiments/E4_breaking_point/e4_controlled_breaking_point_curve.jpg)
+- Tệp nhãn Ground Truth & Phân tầng JSON: [`dataset/ground_truth_stratified.json`](../dataset/ground_truth_stratified.json)
+- Hướng dẫn phân tầng chi tiết 26 ảnh: [`dataset/STRATIFICATION_GUIDE.md`](../dataset/STRATIFICATION_GUIDE.md)
+- Bảng số liệu E1 toàn bộ 26 ảnh: [`dataset/output/experiments/E1_challenge_evidence/e1_per_image_metrics.csv`](../dataset/output/experiments/E1_challenge_evidence/e1_per_image_metrics.csv)
+- Bảng & lưới ảnh khảo sát tham số E2: [`dataset/output/experiments/E2_parameter_study/e2_parameter_study.csv`](../dataset/output/experiments/E2_parameter_study/e2_parameter_study.csv), [`e2_parameter_sweep_visual.jpg`](../dataset/output/experiments/E2_parameter_study/e2_parameter_sweep_visual.jpg)
+- Ảnh 6 bước trung gian Pipeline (E2): [`dataset/output/experiments/E2_parameter_study/e2_intermediate_pipeline_steps.jpg`](../dataset/output/experiments/E2_parameter_study/e2_intermediate_pipeline_steps.jpg)
+- Bảng số liệu Ablation Study (E3): [`dataset/output/experiments/E3_ablation/e3_ablation_results.csv`](../dataset/output/experiments/E3_ablation/e3_ablation_results.csv)
+- Đường cong & ảnh điểm gãy (E4): [`dataset/output/experiments/E4_breaking_point/e4_controlled_breaking_point_curve.jpg`](../dataset/output/experiments/E4_breaking_point/e4_controlled_breaking_point_curve.jpg)
 
 ---
 

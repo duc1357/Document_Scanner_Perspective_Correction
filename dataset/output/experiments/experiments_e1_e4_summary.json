@@ -93,10 +93,10 @@
       }
     ],
     "saved_failure_images": [
-      "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E1_challenge_evidence\\e1_baseline_failure_1_HoaDon_01.jpg",
-      "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E1_challenge_evidence\\e1_baseline_failure_2_BaiTap_02.jpg",
-      "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E1_challenge_evidence\\e1_baseline_failure_3_TaiLieuA4_08.jpg",
-      "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E1_challenge_evidence\\e1_baseline_failure_4_BaiTap_03.jpg"
+      "dataset/output/experiments/E1_challenge_evidence/e1_baseline_failure_1_HoaDon_01.jpg",
+      "dataset/output/experiments/E1_challenge_evidence/e1_baseline_failure_2_BaiTap_02.jpg",
+      "dataset/output/experiments/E1_challenge_evidence/e1_baseline_failure_3_TaiLieuA4_08.jpg",
+      "dataset/output/experiments/E1_challenge_evidence/e1_baseline_failure_4_BaiTap_03.jpg"
     ],
     "per_image": [
       {
@@ -110,11 +110,11 @@
         "base_iou": 0.9518,
         "base_nce": 0.74,
         "base_hit75": 1,
-        "base_ms": 6.01,
+        "base_ms": 6.11,
         "prop_iou": 0.9491,
         "prop_nce": 0.77,
         "prop_hit75": 1,
-        "prop_ms": 103.25
+        "prop_ms": 51.8
       },
       {
         "filename": "BiaSach_01.jpg",
@@ -127,11 +127,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 7.32,
+        "base_ms": 5.07,
         "prop_iou": 0.9625,
         "prop_nce": 0.7,
         "prop_hit75": 1,
-        "prop_ms": 87.98
+        "prop_ms": 53.87
       },
       {
         "filename": "HoaDon_01.jpg",
@@ -144,11 +144,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 7.36,
+        "base_ms": 7.62,
         "prop_iou": 0.9666,
         "prop_nce": 0.45,
         "prop_hit75": 1,
-        "prop_ms": 72.1
+        "prop_ms": 57.26
       },
       {
         "filename": "BiaSach_04.jpg",
@@ -161,11 +161,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 4.13,
+        "base_ms": 3.8,
         "prop_iou": 0.7714,
         "prop_nce": 4.41,
         "prop_hit75": 1,
-        "prop_ms": 19.93
+        "prop_ms": 14.89
       },
       {
         "filename": "real_doc_sample.png",
@@ -178,11 +178,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 3.65,
+        "base_ms": 2.92,
         "prop_iou": 0.959,
         "prop_nce": 1.59,
         "prop_hit75": 1,
-        "prop_ms": 36.79
+        "prop_ms": 24.52
       },
       {
         "filename": "TaiLieuA4_09.jpg",
@@ -195,11 +195,11 @@
         "base_iou": 0.9708,
         "base_nce": 0.54,
         "base_hit75": 1,
-        "base_ms": 12.06,
+        "base_ms": 9.04,
         "prop_iou": 0.9744,
         "prop_nce": 0.54,
         "prop_hit75": 1,
-        "prop_ms": 59.0
+        "prop_ms": 44.12
       },
       {
         "filename": "TaiLieuA4_03.jpg",
@@ -212,11 +212,11 @@
         "base_iou": 0.8601,
         "base_nce": 2.2,
         "base_hit75": 1,
-        "base_ms": 7.29,
+        "base_ms": 8.93,
         "prop_iou": 0.8549,
         "prop_nce": 2.32,
         "prop_hit75": 1,
-        "prop_ms": 61.7
+        "prop_ms": 54.92
       },
       {
         "filename": "TaiLieuA4_08.jpg",
@@ -229,11 +229,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 3.98,
+        "base_ms": 3.81,
         "prop_iou": 0.9442,
         "prop_nce": 1.27,
         "prop_hit75": 1,
-        "prop_ms": 61.7
+        "prop_ms": 46.0
       },
       {
         "filename": "BiaSach_05.jpg",
@@ -246,11 +246,11 @@
         "base_iou": 0.5737,
         "base_nce": 5.49,
         "base_hit75": 0,
-        "base_ms": 6.42,
+        "base_ms": 7.17,
         "prop_iou": 0.4116,
         "prop_nce": 8.15,
         "prop_hit75": 0,
-        "prop_ms": 28.17
+        "prop_ms": 26.24
       },
       {
         "filename": "TaiLieuA4_01.jpg",
@@ -263,11 +263,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 7.19,
+        "base_ms": 6.35,
         "prop_iou": 0.8739,
         "prop_nce": 2.42,
         "prop_hit75": 1,
-        "prop_ms": 53.32
+        "prop_ms": 40.27
       },
       {
         "filename": "HoaDon_05.jpg",
@@ -280,11 +280,11 @@
         "base_iou": 0.7051,
         "base_nce": 3.85,
         "base_hit75": 0,
-        "base_ms": 5.33,
+        "base_ms": 4.12,
         "prop_iou": 0.6427,
         "prop_nce": 4.67,
         "prop_hit75": 0,
-        "prop_ms": 38.03
+        "prop_ms": 29.14
       },
       {
         "filename": "HoaDon_03.jpg",
@@ -297,11 +297,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 14.96,
+        "base_ms": 15.95,
         "prop_iou": 0.818,
         "prop_nce": 3.22,
         "prop_hit75": 1,
-        "prop_ms": 50.0
+        "prop_ms": 43.54
       },
       {
         "filename": "TaiLieuA4_02.jpg",
@@ -318,7 +318,7 @@
         "prop_iou": 0.2853,
         "prop_nce": 28.59,
         "prop_hit75": 0,
-        "prop_ms": 42.47
+        "prop_ms": 31.51
       },
       {
         "filename": "BaiTap_02.jpg",
@@ -331,11 +331,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 5.14,
+        "base_ms": 4.59,
         "prop_iou": 0.9485,
         "prop_nce": 1.52,
         "prop_hit75": 1,
-        "prop_ms": 33.75
+        "prop_ms": 26.12
       },
       {
         "filename": "TaiLieuA4_05.jpg",
@@ -348,11 +348,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 4.66,
+        "base_ms": 3.58,
         "prop_iou": 0.2699,
         "prop_nce": 22.81,
         "prop_hit75": 0,
-        "prop_ms": 53.75
+        "prop_ms": 39.08
       },
       {
         "filename": "BaiTap_03.jpg",
@@ -365,11 +365,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 5.92,
+        "base_ms": 4.65,
         "prop_iou": 0.9005,
         "prop_nce": 3.47,
         "prop_hit75": 1,
-        "prop_ms": 63.43
+        "prop_ms": 50.09
       },
       {
         "filename": "HoaDon_02.jpg",
@@ -382,11 +382,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 7.98,
+        "base_ms": 9.43,
         "prop_iou": 0.6186,
         "prop_nce": 11.51,
         "prop_hit75": 0,
-        "prop_ms": 56.08
+        "prop_ms": 64.58
       },
       {
         "filename": "TaiLieuA4_06.jpg",
@@ -399,11 +399,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 7.27,
+        "base_ms": 6.93,
         "prop_iou": 0.8261,
         "prop_nce": 5.41,
         "prop_hit75": 1,
-        "prop_ms": 57.56
+        "prop_ms": 47.91
       },
       {
         "filename": "BiaSach_02.jpg",
@@ -416,11 +416,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 11.07,
+        "base_ms": 5.24,
         "prop_iou": 0.3079,
         "prop_nce": 26.68,
         "prop_hit75": 0,
-        "prop_ms": 45.95
+        "prop_ms": 34.77
       },
       {
         "filename": "TaiLieuA4_07.jpg",
@@ -433,11 +433,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 5.23,
+        "base_ms": 4.47,
         "prop_iou": 0.7783,
         "prop_nce": 4.84,
         "prop_hit75": 1,
-        "prop_ms": 61.14
+        "prop_ms": 41.36
       },
       {
         "filename": "BaiTap_05.jpg",
@@ -450,11 +450,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 4.65,
+        "base_ms": 3.54,
         "prop_iou": 0.5782,
         "prop_nce": 16.25,
         "prop_hit75": 0,
-        "prop_ms": 75.43
+        "prop_ms": 38.35
       },
       {
         "filename": "BaiTap_01.jpg",
@@ -467,11 +467,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 8.19,
+        "base_ms": 6.72,
         "prop_iou": 0.6356,
         "prop_nce": 16.57,
         "prop_hit75": 0,
-        "prop_ms": 61.1
+        "prop_ms": 41.38
       },
       {
         "filename": "TaiLieuA4_10.jpg",
@@ -484,11 +484,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 6.91,
+        "base_ms": 6.56,
         "prop_iou": 0.7866,
         "prop_nce": 6.13,
         "prop_hit75": 1,
-        "prop_ms": 87.77
+        "prop_ms": 58.51
       },
       {
         "filename": "BiaSach_03.jpg",
@@ -501,11 +501,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 5.5,
+        "base_ms": 3.62,
         "prop_iou": 0.6964,
         "prop_nce": 4.75,
         "prop_hit75": 0,
-        "prop_ms": 38.63
+        "prop_ms": 26.33
       },
       {
         "filename": "HoaDon_04.jpg",
@@ -518,11 +518,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 5.58,
+        "base_ms": 4.54,
         "prop_iou": 0.5418,
         "prop_nce": 8.9,
         "prop_hit75": 0,
-        "prop_ms": 61.05
+        "prop_ms": 41.76
       },
       {
         "filename": "BaiTap_04.jpg",
@@ -535,11 +535,11 @@
         "base_iou": 0.0,
         "base_nce": 100.0,
         "base_hit75": 0,
-        "base_ms": 8.08,
+        "base_ms": 6.69,
         "prop_iou": 0.4733,
         "prop_nce": 7.71,
         "prop_hit75": 0,
-        "prop_ms": 62.0
+        "prop_ms": 43.4
       }
     ]
   },
@@ -612,7 +612,8 @@
         "dev_acc75": 50.0
       }
     ],
-    "intermediate_steps_image": "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E2_parameter_study\\e2_intermediate_pipeline_steps.jpg"
+    "intermediate_steps_image": "dataset/output/experiments/E2_parameter_study/e2_intermediate_pipeline_steps.jpg",
+    "parameter_sweep_image": "dataset/output/experiments/E2_parameter_study/e2_parameter_sweep_visual.jpg"
   },
   "E3": [
     {
@@ -701,17 +702,17 @@
         "prop_acc75": 0.0
       }
     ],
-    "stress_image": "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E4_breaking_point\\e4_controlled_breaking_point_curve.jpg",
+    "stress_image": "dataset/output/experiments/E4_breaking_point/e4_controlled_breaking_point_curve.jpg",
     "natural_failures": [
       {
         "filename": "TaiLieuA4_02.jpg",
         "prop_iou": 0.285,
-        "image": "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E4_breaking_point\\e4_natural_failure_TaiLieuA4_02.jpg"
+        "image": "dataset/output/experiments/E4_breaking_point/e4_natural_failure_TaiLieuA4_02.jpg"
       },
       {
         "filename": "BiaSach_02.jpg",
         "prop_iou": 0.308,
-        "image": "C:\\laragon\\www\\Document_Scanner_Perspective_Correction\\dataset\\output\\experiments\\E4_breaking_point\\e4_natural_failure_BiaSach_02.jpg"
+        "image": "dataset/output/experiments/E4_breaking_point/e4_natural_failure_BiaSach_02.jpg"
       }
     ]
   }

@@ -1,0 +1,12 @@
+﻿group,param,dev_iou,dev_acc75
+Canny Thresholds,"Canny thấp (25, 75) - Quá nhạy nhiễu vân gỗ",0.653,50.0
+Canny Thresholds,"Canny chuẩn (75, 200) - Cố định trung bình",0.705,66.7
+Canny Thresholds,"Canny cao (140, 240) - Đứt gãy biên yếu",0.705,66.7
+Canny Thresholds,Robust Otsu-Canny đa kênh (Đề xuất),0.652,50.0
+HSV Saturation S_max,"S_max = 20 (Quá chặt, khuyết giấy ngà/bóng ấm)",0.672,50.0
+HSV Saturation S_max,S_max = 48 (Tối ưu cân bằng giấy trắng - nền gỗ),0.652,50.0
+HSV Saturation S_max,"S_max = 85 (Lỏng, bắt đầu lẫn nền bàn gỗ nhạt)",0.634,33.3
+HSV Saturation S_max,"S_max = 130 (Quá lỏng, gộp cả mặt bàn vào giấy)",0.606,33.3
+Boundary-Ring Width k_ring,"k_ring = 5px (Quá hẹp, nhạy với viền mờ/bóng mép)",0.655,50.0
+Boundary-Ring Width k_ring,k_ring = 15px (Tối ưu đo độ nhảy bậc biên giấy-nền),0.652,50.0
+Boundary-Ring Width k_ring,"k_ring = 39px (Quá rộng, chạm vào chữ đen bên trong)",0.652,50.0
