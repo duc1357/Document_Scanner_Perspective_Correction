@@ -19,7 +19,7 @@ build_exe.py
 tailieuhoc/
 Computer_Vision 32.pdf
 *.pptx
-BaoCao_BTL_ChinhThuc.pdf
+BaoCao_BTL_ChinhThuc*.pdf
 
 # Internal study notes & legacy weekly scratch files (excluded from final submission)
 docs/BO_CAU_HOI_VAN_DAP_5_THANH_VIEN.md
