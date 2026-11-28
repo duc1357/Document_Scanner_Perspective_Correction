@@ -202,6 +202,56 @@ def _rel_path(abs_path: str) -> str:
     return os.path.relpath(abs_path, ROOT_DIR).replace("\\", "/")
 
 
+from PIL import Image, ImageDraw, ImageFont
+
+
+def _get_unicode_font(size: int = 18, bold: bool = True) -> ImageFont.FreeTypeFont:
+    candidates = (
+        [
+            r"C:\Windows\Fonts\seguisb.ttf",
+            r"C:\Windows\Fonts\segoeuib.ttf",
+            r"C:\Windows\Fonts\arialbd.ttf",
+        ]
+        if bold
+        else [
+            r"C:\Windows\Fonts\segoeui.ttf",
+            r"C:\Windows\Fonts\arial.ttf",
+        ]
+    )
+    for fp in candidates:
+        if os.path.exists(fp):
+            return ImageFont.truetype(fp, size=size)
+    return ImageFont.load_default()
+
+
+def _make_unicode_banner(
+    width: int,
+    height: int,
+    text: str,
+    bg_bgr: Tuple[int, int, int] = (28, 33, 44),
+    fg_rgb: Tuple[int, int, int] = (255, 255, 255),
+    font_size: int = 18,
+    pad_x: int = 12,
+) -> np.ndarray:
+    """Tạo thanh tiêu đề ảnh sắc nét hỗ trợ đầy đủ tiếng Việt Unicode (UTF-8) qua Pillow."""
+    bg_rgb = (bg_bgr[2], bg_bgr[1], bg_bgr[0])
+    pil_im = Image.new("RGB", (width, height), bg_rgb)
+    draw = ImageDraw.Draw(pil_im)
+    cur_size = font_size
+    font = _get_unicode_font(cur_size, bold=True)
+    while cur_size > 12:
+        bbox = draw.textbbox((0, 0), text, font=font)
+        if (bbox[2] - bbox[0]) <= width - 2 * pad_x:
+            break
+        cur_size -= 1
+        font = _get_unicode_font(cur_size, bold=True)
+    bbox = draw.textbbox((0, 0), text, font=font)
+    ty = max(2, (height - (bbox[3] - bbox[1])) // 2 - bbox[1])
+    draw.text((pad_x, ty), text, font=font, fill=fg_rgb)
+    arr_rgb = np.array(pil_im, dtype=np.uint8)
+    return cv2.cvtColor(arr_rgb, cv2.COLOR_RGB2BGR)
+
+
 def draw_comparison_overlay(
     image: np.ndarray,
     gt_quad: np.ndarray,
@@ -211,7 +261,7 @@ def draw_comparison_overlay(
 ) -> np.ndarray:
     """
     Vẽ trực quan 3 tứ giác trên cùng ảnh để chẩn đoán lỗi:
-      - Vàng nét đứt / mảnh: Ground Truth (Nhãn tham chiếu)
+      - Vàng: Ground Truth (Nhãn tham chiếu)
       - Đỏ: Baseline (Canny cố định + RDP)
       - Xanh lá: Phương pháp đề xuất P
     """
@@ -225,13 +275,13 @@ def draw_comparison_overlay(
             return
         pts = np.clip(order_points(q) * scale, [0, 0], [nw - 1, nh - 1]).astype(np.int32)
         cv2.polylines(vis, [pts.reshape(-1, 1, 2)], True, color, thickness, cv2.LINE_AA)
-        cv2.circle(vis, tuple(pts[0]), 5, color, -1)
+        cv2.circle(vis, tuple(pts[0]), 6, color, -1)
         cv2.putText(
             vis,
             label_prefix,
-            (int(np.clip(pts[0][0] + 6, 6, nw - 90)), int(np.clip(pts[0][1] + 16, 20, nh - 10))),
+            (int(np.clip(pts[0][0] + 7, 6, nw - 95)), int(np.clip(pts[0][1] + 18, 22, nh - 10))),
             cv2.FONT_HERSHEY_SIMPLEX,
-            0.5,
+            0.55,
             color,
             2,
             cv2.LINE_AA,
@@ -242,8 +292,7 @@ def draw_comparison_overlay(
     _draw_q(prop_quad, (40, 210, 60), 3, "Proposed")
 
     if title_banner:
-        banner = np.full((36, nw, 3), (25, 30, 40), dtype=np.uint8)
-        cv2.putText(banner, title_banner, (10, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (255, 255, 255), 1, cv2.LINE_AA)
+        banner = _make_unicode_banner(nw, 40, title_banner, bg_bgr=(25, 30, 42), fg_rgb=(255, 255, 255), font_size=18)
         vis = np.vstack([banner, vis])
     return vis
 
@@ -361,29 +410,28 @@ def run_experiment_e1(records: List[dict], raw_dir: str, out_dir: str) -> dict:
     failure_candidates.sort(key=lambda x: x[0], reverse=True)
     saved_failures = []
     for idx, (_, rec, img, gt, q_base, q_prop, edges_base) in enumerate(failure_candidates[:4], start=1):
+        iou_b_vis, _, _ = compute_quad_metrics(q_base, gt, img.shape[0], img.shape[1])
+        iou_p_vis, _, _ = compute_quad_metrics(q_prop, gt, img.shape[0], img.shape[1])
         comp = draw_comparison_overlay(
             img,
             gt,
             q_base,
             q_prop,
-            f"E1 Failure #{idx}: {rec['filename']} ({rec['tier']}, S_C={rec['challenge_score']:.2f})",
+            f"Chẩn đoán E1: {rec['filename']} (S_C={rec['challenge_score']:.2f} | Base IoU={iou_b_vis:.2f} -> P IoU={iou_p_vis:.2f})",
         )
         eh, ew = comp.shape[:2]
-        edge_bgr = cv2.cvtColor(cv2.resize(edges_base, (ew, eh - 36)), cv2.COLOR_GRAY2BGR)
-        edge_banner = np.full((36, ew, 3), (45, 30, 30), dtype=np.uint8)
-        cv2.putText(
-            edge_banner,
-            "Baseline Canny(75,200): Spurious Clutter / Broken Edges",
-            (10, 24),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.50,
-            (255, 220, 220),
-            1,
-            cv2.LINE_AA,
+        edge_bgr = cv2.cvtColor(cv2.resize(edges_base, (ew, eh - 40)), cv2.COLOR_GRAY2BGR)
+        edge_banner = _make_unicode_banner(
+            ew,
+            40,
+            f"Baseline Canny(75,200): Nhiễu biên cục bộ / Hở chu vi (IoU = {iou_b_vis:.2f})",
+            bg_bgr=(48, 28, 28),
+            fg_rgb=(255, 230, 230),
+            font_size=18,
         )
         pair = np.hstack([np.vstack([edge_banner, edge_bgr]), comp])
         out_img = os.path.join(out_dir, f"e1_baseline_failure_{idx}_{os.path.splitext(rec['filename'])[0]}.jpg")
-        cv2.imwrite(out_img, pair)
+        cv2.imwrite(out_img, pair, [cv2.IMWRITE_JPEG_QUALITY, 95])
         saved_failures.append(_rel_path(out_img))
 
     # Tổng hợp chỉ số theo từng tầng trên tập Đánh giá độc lập (eval: 20 ảnh) và Toàn tập (26 ảnh)
@@ -568,25 +616,28 @@ def run_experiment_e2(records: List[dict], raw_dir: str, out_dir: str) -> dict:
     warped, q_prop, _ = warp_document_pipeline(sample_img)
     _, sharpened, binary = enhance_document(warped)
 
-    # Tạo panel 6 bước trung gian theo đúng yêu cầu E2 ("Kèm ảnh trung gian sau từng bước chính")
-    tw, th = 360, 270
+    # Tạo panel 6 bước trung gian độ phân giải cao với tiêu đề tiếng Việt có dấu chuẩn xác
+    tw, th, hdr_h, gap = 460, 345, 42, 10
     steps_vis = [
-        ("1. Anh goc chup nghieng", cv2.resize(sample_img, (tw, th))),
-        ("2. Khu chu noi vung (Morph Close)", cv2.cvtColor(cv2.resize(gray_closed, (tw, th)), cv2.COLOR_GRAY2BGR)),
-        ("3. Bien Robust Canny-Otsu (M1)", cv2.cvtColor(cv2.resize(robust_edges, (tw, th)), cv2.COLOR_GRAY2BGR)),
-        ("4. Phan vung mat giay HSV (M2)", cv2.cvtColor(cv2.resize(hsv_mask, (tw, th)), cv2.COLOR_GRAY2BGR)),
-        ("5. Dinh vi 4 dinh & Ring Score", cv2.resize(draw_comparison_overlay(sample_img, np.array(GROUND_TRUTH_NORM["TaiLieuA4_01.jpg"]) * [sample_img.shape[1], sample_img.shape[0]], None, q_prop), (tw, th))),
-        ("6. Inverse Warp + Laplacian (M4)", cv2.cvtColor(cv2.resize(sharpened, (tw, th)), cv2.COLOR_GRAY2BGR)),
+        ("1. Ảnh gốc chụp nghiêng", cv2.resize(sample_img, (tw, th))),
+        ("2. Khử chữ nội vùng (Morph Close)", cv2.cvtColor(cv2.resize(gray_closed, (tw, th)), cv2.COLOR_GRAY2BGR)),
+        ("3. Biên thích nghi Canny–Otsu (M1)", cv2.cvtColor(cv2.resize(robust_edges, (tw, th)), cv2.COLOR_GRAY2BGR)),
+        ("4. Phân vùng mặt giấy HSV (M2)", cv2.cvtColor(cv2.resize(hsv_mask, (tw, th)), cv2.COLOR_GRAY2BGR)),
+        ("5. Định vị 4 đỉnh & Ring Score (M2)", cv2.resize(draw_comparison_overlay(sample_img, np.array(GROUND_TRUTH_NORM["TaiLieuA4_01.jpg"]) * [sample_img.shape[1], sample_img.shape[0]], None, q_prop), (tw, th))),
+        ("6. Nắn phẳng & Làm nét Laplacian (M4)", cv2.cvtColor(cv2.resize(sharpened, (tw, th)), cv2.COLOR_GRAY2BGR)),
     ]
-    grid = np.full((2 * (th + 34), 3 * tw, 3), 248, dtype=np.uint8)
+    cell_h, cell_w = th + hdr_h, tw
+    grid = np.full((2 * cell_h + gap, 3 * cell_w + 2 * gap, 3), 255, dtype=np.uint8)
     for idx, (stitle, simg) in enumerate(steps_vis):
         r, c = divmod(idx, 3)
-        y0, x0 = r * (th + 34), c * tw
-        cv2.putText(grid, stitle, (x0 + 10, y0 + 22), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (20, 25, 35), 1, cv2.LINE_AA)
-        grid[y0 + 30 : y0 + 30 + th, x0 : x0 + tw] = simg
+        y0, x0 = r * (cell_h + gap), c * (cell_w + gap)
+        hdr = _make_unicode_banner(tw, hdr_h, stitle, bg_bgr=(30, 35, 45), fg_rgb=(255, 255, 255), font_size=20)
+        card = np.vstack([hdr, simg])
+        cv2.rectangle(card, (0, 0), (tw - 1, cell_h - 1), (40, 40, 40), 2)
+        grid[y0 : y0 + cell_h, x0 : x0 + cell_w] = card
 
     pipeline_steps_path = os.path.join(out_dir, "e2_intermediate_pipeline_steps.jpg")
-    cv2.imwrite(pipeline_steps_path, grid)
+    cv2.imwrite(pipeline_steps_path, grid, [cv2.IMWRITE_JPEG_QUALITY, 95])
 
     # Xuất thêm bảng CSV khảo sát tham số E2 và lưới ảnh so sánh trực quan song song (3 kỹ thuật x 3 giá trị)
     e2_csv_rows = []
@@ -610,9 +661,9 @@ def run_experiment_e2(records: List[dict], raw_dir: str, out_dir: str) -> dict:
 
     # Hàng 1: 3 mức ngưỡng Canny
     for c_lbl, c_pair, c_iou in [
-        ("Canny (25,75) | Dev IoU=0.653", (25, 75), 0.653),
-        ("Canny (75,200) | Dev IoU=0.705", (75, 200), 0.705),
-        ("Canny (140,240) | Dev IoU=0.705", (140, 240), 0.705),
+        ("Canny (25,75) | Dev IoU = 0.653", (25, 75), 0.653),
+        ("Canny (75,200) | Dev IoU = 0.705", (75, 200), 0.705),
+        ("Canny (140,240) | Dev IoU = 0.705", (140, 240), 0.705),
     ]:
         em = cv2.Canny(gray_s, c_pair[0], c_pair[1])
         vis_c = cv2.cvtColor(cv2.resize(em, (tw, th)), cv2.COLOR_GRAY2BGR)
@@ -620,9 +671,9 @@ def run_experiment_e2(records: List[dict], raw_dir: str, out_dir: str) -> dict:
 
     # Hàng 2: 3 mức ngưỡng bão hòa HSV S_max
     for s_lbl, s_val in [
-        ("HSV S_max=20 | Dev IoU=0.672", 20),
-        ("HSV S_max=48 (Chon) | Dev IoU=0.652", 48),
-        ("HSV S_max=130 (Tran nen) | Dev IoU=0.606", 130),
+        ("HSV S_max=20 | Dev IoU = 0.672", 20),
+        ("HSV S_max=48 (Chọn) | Dev IoU = 0.652", 48),
+        ("HSV S_max=130 (Tràn nền) | Dev IoU = 0.606", 130),
     ]:
         hm = cv2.inRange(hsv, np.array([0, 0, 140], np.uint8), np.array([179, s_val, 255], np.uint8))
         overlay_h = cv2.addWeighted(resized, 0.55, cv2.cvtColor(hm, cv2.COLOR_GRAY2BGR), 0.45, 0)
@@ -633,9 +684,9 @@ def run_experiment_e2(records: List[dict], raw_dir: str, out_dir: str) -> dict:
     q_demo = np.clip(order_points(q_prop) / ratio, [0, 0], [resized.shape[1] - 1, resized.shape[0] - 1]).astype(np.int32)
     cv2.fillPoly(pm_demo, [q_demo], 255)
     for r_lbl, rk in [
-        ("k_ring=5px (Hep) | Dev IoU=0.655", 5),
-        ("k_ring=15px (Chon) | Dev IoU=0.652", 15),
-        ("k_ring=39px (Cham chu) | Dev IoU=0.652", 39),
+        ("k_ring=5px (Hẹp) | Dev IoU = 0.655", 5),
+        ("k_ring=15px (Chọn) | Dev IoU = 0.652", 15),
+        ("k_ring=39px (Chạm chữ) | Dev IoU = 0.652", 39),
     ]:
         kr = cv2.getStructuringElement(cv2.MORPH_RECT, (rk, rk))
         ir = cv2.subtract(pm_demo, cv2.erode(pm_demo, kr))
@@ -645,15 +696,17 @@ def run_experiment_e2(records: List[dict], raw_dir: str, out_dir: str) -> dict:
         vis_r[orr > 0] = (230, 60, 220)
         sweep_panels.append((r_lbl, cv2.resize(vis_r, (tw, th))))
 
-    sweep_grid = np.full((3 * (th + 34), 3 * tw, 3), 248, dtype=np.uint8)
+    sweep_grid = np.full((3 * cell_h + 2 * gap, 3 * cell_w + 2 * gap, 3), 255, dtype=np.uint8)
     for idx, (stitle, simg) in enumerate(sweep_panels):
         r, c = divmod(idx, 3)
-        y0, x0 = r * (th + 34), c * tw
-        cv2.putText(sweep_grid, stitle, (x0 + 8, y0 + 22), cv2.FONT_HERSHEY_SIMPLEX, 0.46, (20, 25, 35), 1, cv2.LINE_AA)
-        sweep_grid[y0 + 30 : y0 + 30 + th, x0 : x0 + tw] = simg
+        y0, x0 = r * (cell_h + gap), c * (cell_w + gap)
+        hdr = _make_unicode_banner(tw, hdr_h, stitle, bg_bgr=(30, 35, 45), fg_rgb=(255, 255, 255), font_size=19)
+        card = np.vstack([hdr, simg])
+        cv2.rectangle(card, (0, 0), (tw - 1, cell_h - 1), (40, 40, 40), 2)
+        sweep_grid[y0 : y0 + cell_h, x0 : x0 + cell_w] = card
 
     sweep_vis_path = os.path.join(out_dir, "e2_parameter_sweep_visual.jpg")
-    cv2.imwrite(sweep_vis_path, sweep_grid)
+    cv2.imwrite(sweep_vis_path, sweep_grid, [cv2.IMWRITE_JPEG_QUALITY, 95])
 
     return {
         "canny_sweep": canny_sweep,
@@ -814,14 +867,19 @@ def run_experiment_e4(records: List[dict], raw_dir: str, out_dir: str) -> dict:
             delta_is.append(d_i)
 
             if idx == 0:
-                vis = draw_comparison_overlay(
-                    stressed,
-                    gt,
-                    qb,
-                    qp,
-                    f"alpha={alpha:.2f} | dI={d_i:.1f} | IoU={ip:.2f}",
+                vis_body = draw_comparison_overlay(stressed, gt, qb, qp, "")
+                vis_body = cv2.resize(vis_body, (420, 315))
+                hdr_e4 = _make_unicode_banner(
+                    420,
+                    40,
+                    f"α = {alpha:.2f} | ΔI_biên = {d_i:.1f} | IoU = {ip:.2f}",
+                    bg_bgr=(28, 33, 44) if alpha < 0.70 else (60, 25, 25),
+                    fg_rgb=(255, 255, 255),
+                    font_size=19,
                 )
-                strip_panels.append(cv2.resize(vis, (320, 260)))
+                card_e4 = np.vstack([hdr_e4, vis_body])
+                cv2.rectangle(card_e4, (0, 0), (419, 354), (40, 40, 40), 2)
+                strip_panels.append(card_e4)
 
         stress_curve.append(
             {
@@ -854,10 +912,10 @@ def run_experiment_e4(records: List[dict], raw_dir: str, out_dir: str) -> dict:
             gt,
             qb,
             qp,
-            f"Natural Breaking Case: {fname} (White-on-White, IoU={iou_p:.2f})",
+            f"Ca gãy tự nhiên E4: {fname} (Trắng-trên-Trắng, IoU = {iou_p:.2f})",
         )
         fpath_out = os.path.join(out_dir, f"e4_natural_failure_{os.path.splitext(fname)[0]}.jpg")
-        cv2.imwrite(fpath_out, vis)
+        cv2.imwrite(fpath_out, vis, [cv2.IMWRITE_JPEG_QUALITY, 95])
         natural_failures.append({"filename": fname, "prop_iou": round(iou_p, 3), "image": _rel_path(fpath_out)})
 
     csv_path = os.path.join(out_dir, "e4_breaking_point_curve.csv")

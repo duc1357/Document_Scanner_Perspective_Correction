@@ -90,14 +90,14 @@ Trong môi trường học tập và hành chính văn phòng, nhu cầu số h�
 
 ### Lập luận nguyên nhân Baseline ngừng hoạt động chính là $C$ (loại trừ các yếu tố nhiễu khác)
 1. **Kiểm soát các chiều khó ngoài $C$ giữa 3 tầng:** Bảng trên cho thấy tỷ lệ diện tích trang giấy trung bình $\bar{a}_{\text{GT}} \in [0.32, 0.42]$ và độ sắc nét Laplacian nội vùng $|\nabla^2 I| \in [17.6, 21.5]$ đều duy trì ổn định ở ngưỡng ảnh rõ nét, kích thước trang lớn giữa cả 3 tầng (thậm chí Tầng 3 còn có diện tích giấy trung bình lớn hơn Tầng 1: `0.35` so với `0.32`). Như vậy, sự sụp đổ của Baseline hoàn toàn **không phải** do ảnh bị mờ mất nét hay do tờ giấy quá nhỏ.
-2. **Chứng cứ trực tiếp từ sự gia tăng của $C$:** Ở Tầng 1, khi nền sẫm đồng nhất (`TaiLieuA4_04.jpg`, $\rho_{\text{bg}}=0.0015$; `TaiLieuA4_09.jpg`, $\rho_{\text{bg}}=0.0052$), Baseline đạt IoU rất cao (`0.952` và `0.971`), chứng tỏ Baseline được cài đặt chuẩn xác. Tuy nhiên khi mật độ cạnh nền $\rho_{\text{bg}}$ tăng mạnh và tương phản biên giảm ở Tầng 2–3, Baseline tụt thẳng về `0.183` rồi `0.000` (`Acc@0.75 = 0%`). Ba kiểu gãy đặc trưng quan sát trên ảnh chẩn đoán xuất tự động tại [`dataset/output/experiments/E1_challenge_evidence/`](../dataset/output/experiments/E1_challenge_evidence):
-   - **Nhiễu vật thể & vân bàn gỗ (`HoaDon_01.jpg`):** Máy tính bỏ túi, cây bút và vân bàn gỗ tạo hàng trăm cạnh Canny xung quanh làm rách contour 4 đỉnh của hóa đơn ($\text{IoU} = 0.000$).
-   - **Đứt mạch biên do dòng kẻ & bàn tay che khuất (`BaiTap_02.jpg`, `BaiTap_03.jpg`):** Lưới ô ly và cánh tay người viết cắt ngang biên giấy khiến đa giác xấp xỉ không còn lồi 4 đỉnh.
-   - **Vật thể đè ngang mép giấy (`TaiLieuA4_08.jpg`):** Cây bút bi nằm vắt qua cạnh phải tờ giấy trên mặt bàn gỗ bóng làm hở chu vi contour Canny ($\text{IoU} = 0.000$).
+2. **Chứng cứ trực tiếp từ sự gia tăng của $C$:** Ở Tầng 1, khi nền sẫm đồng nhất (`TaiLieuA4_04.jpg`, $\rho_{\text{bg}}=0.0015$; `TaiLieuA4_09.jpg`, $\rho_{\text{bg}}=0.0052$), Baseline đạt IoU rất cao (`0.952` và `0.971`), chứng tỏ Baseline được cài đặt chuẩn xác. Ngược lại, ngay cả trên những mẫu có chỉ số $S_C$ toàn cục còn ở mức nhẹ hoặc sát ranh giới Tầng 2 (`HoaDon_01.jpg` với $S_C = 0.264$, `TaiLieuA4_08.jpg` với $S_C = 0.363$ sát ngưỡng $0.364$), chỉ cần nhiễu cục bộ hoặc vật thể chạm sát mép giấy là Baseline đã lập tức sụp đổ ($\text{IoU} = 0.000$); khi mật độ biên nền $\rho_{\text{bg}}$ tăng cao trên diện rộng ở Tầng 2–3, Baseline tụt thẳng về `0.183` rồi `0.000` (`Acc@0.75 = 0%`). Ba kiểu gãy đặc trưng quan sát trên ảnh chẩn đoán xuất tự động tại [`dataset/output/experiments/E1_challenge_evidence/`](../dataset/output/experiments/E1_challenge_evidence):
+   - **Nhiễu vật thể cục bộ & vân bàn gỗ (`HoaDon_01.jpg`, $S_C = 0.264$):** Dù chỉ số $S_C$ trung bình toàn ảnh còn thấp nhờ vùng bàn trống phía xa, cụm máy tính bỏ túi, cây bút và vân gỗ nằm sát mép hóa đơn vẫn tạo hàng trăm cạnh Canny cục bộ làm rách contour 4 đỉnh ($\text{IoU} = 0.000$).
+   - **Đứt mạch biên do dòng kẻ & bàn tay che khuất (`BaiTap_02.jpg`, `BaiTap_03.jpg`, Tầng 2–3):** Lưới ô ly và cánh tay người viết cắt ngang biên giấy khiến đa giác xấp xỉ không còn lồi 4 đỉnh.
+   - **Vật thể đè ngang mép giấy (`TaiLieuA4_08.jpg`, $S_C = 0.363$ — cận Tầng 2):** Cây bút bi nằm vắt qua cạnh phải tờ giấy trên mặt bàn gỗ bóng làm hở chu vi contour Canny ($\text{IoU} = 0.000$).
 
-![Chứng cứ E1 - Ca thất bại tiêu biểu 1 (HoaDon_01)](../dataset/output/experiments/E1_challenge_evidence/e1_baseline_failure_1_HoaDon_01.jpg)
+![Chứng cứ E1 (HoaDon_01.jpg): Ngay cả khi chỉ số thách thức toàn cục ở mức nhẹ (0.26), cụm nhiễu cục bộ sát mép giấy vẫn đánh sập Baseline (IoU = 0.00), trong khi phương pháp đề xuất P định vị chuẩn xác (IoU = 0.97)](../dataset/output/experiments/E1_challenge_evidence/e1_baseline_failure_1_HoaDon_01.jpg)
 
-![Chứng cứ E1 - Ca thất bại tiêu biểu 3 (TaiLieuA4_08)](../dataset/output/experiments/E1_challenge_evidence/e1_baseline_failure_3_TaiLieuA4_08.jpg)
+![Chứng cứ E1 (TaiLieuA4_08.jpg): Ở mức cận Tầng 2 (0.36), cây bút bi vắt ngang cạnh phải làm đứt chu vi Canny của Baseline (IoU = 0.00), trong khi bao lồi HSV và Ring Scoring khôi phục đúng 4 đỉnh (IoU = 0.94)](../dataset/output/experiments/E1_challenge_evidence/e1_baseline_failure_3_TaiLieuA4_08.jpg)
 
 ---
 
@@ -197,13 +197,13 @@ Chuỗi 6 ảnh trung gian sau từng bước chính của pipeline ([`e2_interm
 
 Bảng kết quả tắt từng thành phần cốt lõi trên tập đánh giá `eval` ($n = 20$, dữ liệu gốc tại [`e3_ablation_results.csv`](../dataset/output/experiments/E3_ablation/e3_ablation_results.csv)):
 
-| Cấu hình Pipeline | Tầng 1 IoU | Tầng 2 IoU | Tầng 3 IoU | Toàn tập `eval` IoU | `eval` Acc@0.75 |
+| Cấu hình Pipeline (Ablation E3) | Tầng 1 IoU | Tầng 2 IoU | Tầng 3 IoU | Toàn tập `eval` IoU | `eval` Acc@0.75 |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **A0: `Baseline` (Canny cố định + Max-Area RDP)** | `0.464` | `0.183` | `0.000` | `0.203` | `15.0%` |
-| **A1: Bỏ ứng viên phân vùng HSV/Otsu (`w/o HSV Candidates`)** | `0.621` | `0.417` | `0.292` | `0.435` (`-0.303`) | `25.0%` (`-35.0%`) |
-| **A2: Bỏ chấm điểm vành đai biên (`w/o Ring Scoring`)** | `0.753` | `0.497` | `0.423` | `0.548` (`-0.190`) | `25.0%` (`-35.0%`) |
-| **A3: Bỏ dò biên thích nghi Otsu-CLAHE (`w/o Robust Edge`)** | `0.920` | `0.698` | `0.669` | `0.754` (`+0.016`) | `60.0%` (`0.0%`) |
-| **Full $P$: Phương pháp đề xuất đầy đủ (`Proposed Full`)** | **`0.910`** | **`0.659`** | **`0.669`** | **`0.738`** | **`60.0%`** |
+| **A1: Bỏ ứng viên phân vùng HSV/Otsu** | `0.621` | `0.417` | `0.292` | `0.435 (-0.303)` | `25.0% (-35.0%)` |
+| **A2: Bỏ chấm điểm vành đai biên** | `0.753` | `0.497` | `0.423` | `0.548 (-0.190)` | `25.0% (-35.0%)` |
+| **A3: Bỏ dò biên thích nghi Otsu–CLAHE** | `0.920` | `0.698` | `0.669` | `0.754 (+0.016)` | `60.0% (0.0%)` |
+| **Full $P$: Phương pháp đề xuất đầy đủ** | **`0.910`** | **`0.659`** | **`0.669`** | **`0.738`** | **`60.0%`** |
 
 **Phân tích trung thực kết quả Ablation (Chứng minh thành phần "chịu lực"):**
 1. **Khi gỡ bỏ nhánh ứng viên phân vùng HSV/Otsu (`A1`):** Mean IoU sụt giảm nghiêm trọng **`-0.303`** (từ `0.738` xuống `0.435`), đặc biệt ở Tầng 3 tụt từ `0.669` xuống `0.292`, và `Acc@0.75` rơi từ `60.0%` về `25.0%`. Điều này chứng minh nhánh đề xuất bề mặt HSV/Otsu là thành phần chịu lực số 1 giúp khôi phục tứ giác khi biên Canny bị đứt gãy.
@@ -217,14 +217,14 @@ Bảng kết quả tắt từng thành phần cốt lõi trên tập đánh giá
 #### Phần 1: Tăng cường độ thách thức $C$ có kiểm soát (Zero-Leakage Glare & Clutter Stress Test)
 Trên nhóm ảnh chuẩn thuộc tập `eval`, ta tăng dần hệ số lóa sáng và vân nhiễu toàn cục $\alpha \in [0.00, 0.92]$ (tuyệt đối không dùng mặt nạ GT khi sinh nhiễu), làm độ chênh mức xám dọc biên $\Delta I_{\text{biên}}$ suy giảm đơn điệu từ `40.3` xuống `3.3` (dữ liệu gốc tại [`e4_breaking_point_curve.csv`](../dataset/output/experiments/E4_breaking_point/e4_breaking_point_curve.csv)):
 
-| Mức độ suy giảm ($\alpha$) | Độ chênh sáng biên thực đo $\Delta I_{\text{biên}}$ | Baseline Mean IoU | Proposed $P$ Mean IoU | Proposed $P$ Acc@0.75 | Trạng thái hoạt động của $P$ |
+| Mức suy giảm ($\alpha$) | Độ chênh sáng biên $\Delta I_{\text{biên}}$ | Baseline Mean IoU | Proposed $P$ Mean IoU | Proposed $P$ Acc@0.75 | Trạng thái hoạt động của $P$ & Đối chiếu |
 | :---: | :---: | :---: | :---: | :---: | :--- |
-| `0.00` (Ảnh gốc) | `40.3` | `0.508` | **`0.814`** | `75.0%` | Hoạt động chính xác, bám sát 4 góc |
-| `0.25` (Nhẹ) | `30.3` | `0.509` | **`0.855`** | `75.0%` | Chịu nhiễu tốt, IoU giữ vững $> 0.80$ |
-| `0.50` (Vừa) | `20.2` | `0.348` *(Suy giảm)* | **`0.742`** | `62.5%` | Vẫn duy trì định vị đúng phần lớn mẫu |
-| **`0.70` (Điểm gãy)** | **`12.2`** | **`0.000`** *(Gãy hẳn)* | **`0.354`** *(Gãy)* | **`0.0%`** | **Vượt ngưỡng gãy $\Delta I < 15$: sụp đổ đột ngột** |
-| `0.82` (Rất nặng) | `7.3` | `0.000` | `0.368` | `0.0%` | Mất hoàn toàn ranh giới giấy – nền |
-| `0.92` (Cực đoan) | `3.3` | `0.000` | `0.362` | `0.0%` | Hội tụ về khung bao toàn ảnh |
+| `0.00 (Ảnh gốc)` | `40.3` | `0.508` | **`0.814`** | `75.0%` | Hoạt động chính xác, bám sát 4 góc |
+| `0.25 (Nhẹ)` | `30.3` | `0.509` | **`0.855`** | `75.0%` | Chịu nhiễu tốt, IoU giữ vững $> 0.80$ |
+| `0.50 (Vừa)` | `20.2` | `0.348` | **`0.742`** | `62.5%` | Định vị ổn định (Baseline suy giảm) |
+| **`0.70 (Điểm gãy)`** | **`12.2`** | **`0.000`** | **`0.354`** | **`0.0%`** | **Gãy đột ngột khi $\Delta I_{\text{biên}} < 15$ (Baseline gãy hẳn)** |
+| `0.82 (Rất nặng)` | `7.3` | `0.000` | `0.368` | `0.0%` | Mất hoàn toàn ranh giới giấy – nền |
+| `0.92 (Cực đoan)` | `3.3` | `0.000` | `0.362` | `0.0%` | Hội tụ về khung bao toàn ảnh |
 
 ![E4 - Đường cong điểm gãy qua 6 mức suy giảm tương phản biên có kiểm soát](../dataset/output/experiments/E4_breaking_point/e4_controlled_breaking_point_curve.jpg)
 
